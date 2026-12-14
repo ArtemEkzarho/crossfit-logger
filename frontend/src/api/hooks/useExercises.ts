@@ -24,15 +24,15 @@ export function useExercises() {
   })
 }
 
-export function useExerciseAnalytics(name: ExerciseName, days: number) {
+export function useExerciseAnalytics(name: ExerciseName) {
   const { getToken } = useAuth()
 
   return useQuery({
-    queryKey: ['exercises', 'analytics', name, days],
+    queryKey: ['exercises', 'analytics', name],
     queryFn: async () => {
       const token = await getToken()
       if (!token) throw new Error('Not authenticated')
-      return getExerciseAnalytics(name, token, days)
+      return getExerciseAnalytics(name, token)
     },
     staleTime: 60 * 1000, // 1 minute — no refetch when switching back to a cached exercise
   })

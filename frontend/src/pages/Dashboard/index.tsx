@@ -5,18 +5,22 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { EXERCISE_NAMES, type ExerciseName } from '../../types/exercise'
 import AnalyticsChart from './AnalyticsChart'
-import { selectedExerciseAtom, periodAtom } from './atoms'
+import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
 import { PERIOD_OPTIONS, type Period } from './ChartFilters/PeriodSelector'
 import ChartFilters from './ChartFilters'
+import { CHART_METRICS, type ChartMetric } from './metrics'
+import SummaryCards from './SummaryCards'
 
 const EXERCISE_NAME_SET: ReadonlySet<string> = new Set(EXERCISE_NAMES)
 const PERIOD_SET: ReadonlySet<number> = new Set(PERIOD_OPTIONS)
+const METRIC_SET: ReadonlySet<string> = new Set(CHART_METRICS)
 
 export default function Dashboard() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const setSelectedExercise = useSetAtom(selectedExerciseAtom)
   const setPeriod = useSetAtom(periodAtom)
+  const setMetric = useSetAtom(metricAtom)
 
   useEffect(() => {
     const exerciseParam = searchParams.get('exercise')
@@ -28,7 +32,12 @@ export default function Dashboard() {
     if (PERIOD_SET.has(periodParam)) {
       setPeriod(periodParam as Period)
     }
-  }, [searchParams, setSelectedExercise, setPeriod])
+
+    const metricParam = searchParams.get('metric')
+    if (metricParam && METRIC_SET.has(metricParam)) {
+      setMetric(metricParam as ChartMetric)
+    }
+  }, [searchParams, setSelectedExercise, setPeriod, setMetric])
 
   return (
     <Container maxWidth="lg">
@@ -42,6 +51,7 @@ export default function Dashboard() {
 
         <Box sx={{ mt: 3 }}>
           <ChartFilters />
+          <SummaryCards />
           <AnalyticsChart />
         </Box>
       </Box>
