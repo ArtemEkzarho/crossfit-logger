@@ -34,15 +34,42 @@
   },
   "dashboard": {
     "title": "Analytics Dashboard",
-    "subtitle": "Max progression per user",
-    "metricReps": "Max Reps",
-    "metricWeight": "Max Weight (kg)",
+    "subtitle": "Strength, volume and progress per user",
+    "exercise": "Exercise",
+    "metric": {
+      "label": "Metric",
+      "e1rm": "Estimated 1RM",
+      "maxWeight": "Max weight",
+      "maxReps": "Max reps",
+      "volume": "Weekly volume",
+      "progress": "Progress, %"
+    },
     "unit": {
       "reps": " reps",
       "kg": " kg"
     },
-    "weeklyNote": "* Each point shows the best result for that week",
-    "prNote": "* Dashed line — all-time PR (no entries in the selected period)",
+    "summary": {
+      "title": "Your results",
+      "pr": "All-time PR",
+      "change": "Change over period",
+      "changeEmpty": "Needs at least 2 training days",
+      "sessions": "Training days",
+      "sessionsHint": "in the selected period",
+      "daysSincePr": "Days since PR"
+    },
+    "tooltip": {
+      "e1rm": "1RM ≈ {{value}}",
+      "rough": "rough estimate"
+    },
+    "note": {
+      "e1rm": "Estimated 1RM = weight × (1 + reps / 30). Entries without reps count as the weight itself. Hollow points are rough estimates (more than 10 reps).",
+      "max": "Each point is the best result of a training day.",
+      "volumeWeight": "Volume = weight × reps × sets, per week. Entries without reps are not counted; missing sets count as 1.",
+      "volumeReps": "Volume = reps × sets, per week. Missing sets count as 1.",
+      "progressE1rm": "Change in estimated 1RM relative to the first result in the period.",
+      "progressReps": "Change in max reps relative to the first result in the period."
+    },
+    "records": "No entries in this period, all-time PR (dashed line):",
     "noData": "No data available",
     "error": "Failed to load analytics: {{message}}",
     "period": {

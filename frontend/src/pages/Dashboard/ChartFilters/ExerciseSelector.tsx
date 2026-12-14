@@ -2,15 +2,14 @@ import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
 import { useAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { EXERCISE_NAMES, getExerciseMetric } from '../../../types/exercise'
+import { EXERCISE_NAMES } from '../../../types/exercise'
 import { selectedExerciseAtom } from '../atoms'
 
 export default function ExerciseSelector() {
   const { t } = useTranslation()
   const [selected, setSelected] = useAtom(selectedExerciseAtom)
   const [, setSearchParams] = useSearchParams()
-  const metric = getExerciseMetric(selected)
-  const label = metric === 'reps' ? t('dashboard.metricReps') : t('dashboard.metricWeight')
+  const label = t('dashboard.exercise')
 
   const handleChange = (name: (typeof EXERCISE_NAMES)[number]) => {
     setSelected(name)

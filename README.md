@@ -89,12 +89,18 @@ crossfit-logger/
 │   │   │   ├── Dashboard/          # Per-exercise analytics charts
 │   │   │   │   ├── index.tsx           # Page layout
 │   │   │   │   ├── AnalyticsChart.tsx  # Chart (reads atoms + runs query)
-│   │   │   │   ├── atoms.ts            # selectedExercise + period atoms
-│   │   │   │   ├── buildChartData.ts   # Pure data transform
+│   │   │   │   ├── ChartTooltip.tsx    # Tooltip with weight × reps × sets
+│   │   │   │   ├── SummaryCards.tsx    # Current user's PR, change, training days
+│   │   │   │   ├── atoms.ts            # selectedExercise + metric + period atoms
+│   │   │   │   ├── metrics.ts          # Metric formulas (1RM, volume) + date helpers
+│   │   │   │   ├── buildChartData.ts   # Pure data transform for the chart
+│   │   │   │   ├── buildSummary.ts     # Pure data transform for the cards
+│   │   │   │   ├── useFormatters.ts    # Localized dates, values and entries
 │   │   │   │   ├── userColors.ts       # 20-color palette
 │   │   │   │   └── ChartFilters/
 │   │   │   │       ├── index.tsx
 │   │   │   │       ├── ExerciseSelector.tsx
+│   │   │   │       ├── MetricSelector.tsx
 │   │   │   │       └── PeriodSelector.tsx
 │   │   │   ├── Timer/              # Crossfit timer (Jotai atoms)
 │   │   │   │   ├── index.tsx           # Orchestrator (effects only)
@@ -203,7 +209,7 @@ The frontend runs on `http://localhost:5173` and the backend on `http://localhos
 |--------|----------|-------------|
 | GET | `/health` | Health check |
 | GET | `/api/exercises` | Get all exercises for the authenticated user |
-| GET | `/api/exercises/analytics/:name` | Get all users' entries for a specific exercise (`?days=N`, default 7) |
+| GET | `/api/exercises/analytics/:name` | Get all users' full history for a specific exercise (metrics are computed on the client) |
 | GET | `/api/exercises/:name` | Get a single exercise by name for the authenticated user |
 | POST | `/api/exercises` | Log entry — upserts by name, appends to weightHistory |
 | PUT | `/api/exercises/:name/entries/:entryId` | Update a single weight entry |
