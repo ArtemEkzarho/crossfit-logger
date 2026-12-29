@@ -4,7 +4,7 @@ A web app for logging CrossFit workouts and following progress. It works on phon
 
 ## Features
 
-- **Exercises** — log weight, reps, sets and notes for 27 exercises. Barbell exercises are measured in kg, bodyweight ones in reps. Several sets can be logged at once or repeated from the last time, also with added weight for bodyweight exercises. Each exercise has its history, personal record and a table of percentages of the record for planning working weights.
+- **Exercises** — log weight, reps, sets and notes for 27 exercises. Barbell exercises are measured in kg, bodyweight ones in reps. Several sets can be logged at once or repeated from the last time, also with added weight for bodyweight exercises. Each exercise has its history, personal record, records for 1, 3, 5 and 10 reps, and working weights as percentages of the estimated 1RM.
 - **WODs** — a shared board of workouts (For Time, AMRAP, EMOM, Tabata or custom). Everyone can add a WOD and log their result, scaled or Rx; only the author can delete a WOD or a result.
 - **Analytics** — estimated 1RM, best result, weekly volume and progress in percent, for periods from 7 days to a year. Your own line stands out, and others can be picked for comparison.
 - **Timer** — AMRAP, EMOM, For Time and Tabata with sound signals. It keeps the screen on and the time right even after the phone was locked. Works without signing in.

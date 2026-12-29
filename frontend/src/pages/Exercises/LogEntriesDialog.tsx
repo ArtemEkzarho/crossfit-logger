@@ -5,6 +5,7 @@ import { getExerciseMetric } from '../../types/exercise'
 import EntryFormDialog from './EntryFormDialog'
 import { emptyForm, toEntries, type EntryForm } from './entryForm'
 import { getNewRecord } from './history'
+import { getNewRepRecord } from './records'
 
 interface LogEntriesDialogProps {
   open: boolean
@@ -30,6 +31,7 @@ export default function LogEntriesDialog({
     const entries = toEntries(form)
     const before = exercises.find((exercise) => exercise.name === form.name)
     const record = getNewRecord(before, form.name, entries)
+    const repRecord = getNewRepRecord(before, form.name, entries)
     try {
       await logEntries.mutateAsync({ name: form.name, entries })
       onClose()
@@ -42,7 +44,13 @@ export default function LogEntriesDialog({
               unit: t(isReps ? 'dashboard.unit.reps' : 'dashboard.unit.kg').trim(),
               difference: number.format(record.difference),
             })
-          : t('exerciseDetail.successLogged'),
+          : repRecord
+            ? t(repRecord.reps === 1 ? 'exercises.newAddedRecord' : 'exercises.newRepRecord', {
+                count: repRecord.reps,
+                value: number.format(repRecord.value),
+                difference: number.format(repRecord.difference),
+              })
+            : t('exerciseDetail.successLogged'),
         'success'
       )
     } catch (err) {

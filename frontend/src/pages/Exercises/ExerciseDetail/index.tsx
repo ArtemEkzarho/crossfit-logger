@@ -19,12 +19,15 @@ import {
 import { useAppNavigation } from '../../../hooks/useAppNavigation'
 import type { WeightEntry } from '../../../types/exercise'
 import { getExerciseMetric, getMaxAddedWeight, getMaxValue } from '../../../types/exercise'
+import { getToday } from '../../Dashboard/metrics'
 import DeleteConfirmDialog from '../DeleteConfirmDialog'
 import EntryFormDialog from '../EntryFormDialog'
 import LogEntriesDialog from '../LogEntriesDialog'
 import { emptyForm, formFromEntry, toUpdateData, type EntryForm } from '../entryForm'
+import { getOneRepMax, getRepRecords } from '../records'
 import DeleteEntryDialog from './DeleteEntryDialog'
 import ExerciseDetailHeader from './ExerciseDetailHeader'
+import RepRecords from './RepRecords'
 import WeightHistory from './WeightHistory'
 
 export default function ExerciseDetail() {
@@ -130,6 +133,8 @@ export default function ExerciseDetail() {
 
   const metric = getExerciseMetric(exercise.name)
   const maxValue = getMaxValue(exercise)
+  const today = getToday()
+  const repRecords = getRepRecords(exercise, today)
 
   return (
     <Container maxWidth="lg">
@@ -138,6 +143,7 @@ export default function ExerciseDetail() {
           name={exercise.name}
           maxValue={maxValue}
           maxAddedWeight={getMaxAddedWeight(exercise)}
+          oneRepMax={getOneRepMax(exercise, today)}
           metric={metric}
           onBack={() => goTo(localePath('/exercises'))}
           onLogWeight={() => setLogFormOpen(true)}
@@ -146,6 +152,14 @@ export default function ExerciseDetail() {
         />
 
         <Divider sx={{ mb: 3 }} />
+
+        {repRecords && (
+          <RepRecords
+            records={repRecords}
+            isAddedWeight={metric === 'reps'}
+            onSelect={setEditEntry}
+          />
+        )}
 
         <Typography variant="h5" gutterBottom>
           {t('exerciseDetail.history')}

@@ -8,19 +8,19 @@ import {
   RANGES,
   getRowErrors,
   parseField,
-  roundToPlates,
   stepValue,
   type SetField,
   type SetRow,
 } from './entryForm'
-import { PERCENTAGES } from './percentages'
+import { getWorkingWeights, type OneRepMax } from './records'
 
 interface SetRowFieldsProps {
   row: SetRow
   /** Absent when the form has one set only */
   title?: string
   metric: ExerciseMetric
-  record?: number
+  /** Weights can be picked as percentages of it */
+  oneRepMax: OneRepMax | null
   isRepsOptional?: boolean
   /** Empty fields are not an error until the first attempt to save */
   showRequired: boolean
@@ -32,7 +32,7 @@ export default function SetRowFields({
   row,
   title,
   metric,
-  record,
+  oneRepMax,
   isRepsOptional,
   showRequired,
   onChange,
@@ -41,7 +41,6 @@ export default function SetRowFields({
   const { t, i18n } = useTranslation()
   const [percentAnchor, setPercentAnchor] = useState<HTMLElement | null>(null)
   const errors = getRowErrors(row, metric, { isRepsOptional })
-  const canUsePercent = metric === 'weight' && record !== undefined
 
   const renderField = (field: SetField, label: string, isRequired: boolean) => {
     const { min, max } = RANGES[field]
@@ -71,18 +70,18 @@ export default function SetRowFields({
   }
 
   const weight = parseField(row.weight)
-  const percent = canUsePercent && weight ? Math.round((weight / record) * 100) : null
+  const percent = oneRepMax && weight ? Math.round((weight / oneRepMax.value) * 100) : null
 
   return (
     <Box>
-      {(title || canUsePercent) && (
+      {(title || oneRepMax) && (
         <Stack direction="row" sx={{ alignItems: 'center', minHeight: 40, mb: 1 }}>
           <Typography variant="subtitle2" sx={{ flex: 1 }}>
-            {[title, percent && t('exercises.form.percentOfRecord', { percent })]
+            {[title, percent && t('exercises.form.percentOfMax', { percent })]
               .filter(Boolean)
               .join(' · ')}
           </Typography>
-          {canUsePercent && (
+          {oneRepMax && (
             <Tooltip title={t('exercises.form.weightPercent')}>
               <IconButton
                 aria-label={t('exercises.form.weightPercent')}
@@ -125,26 +124,23 @@ export default function SetRowFields({
           </>
         )}
       </Box>
-      {canUsePercent && (
+      {oneRepMax && (
         <Menu
           anchorEl={percentAnchor}
           open={!!percentAnchor}
           onClose={() => setPercentAnchor(null)}
         >
-          {PERCENTAGES.map((pct) => {
-            const value = roundToPlates((record * pct) / 100)
-            return (
-              <MenuItem
-                key={pct}
-                onClick={() => {
-                  onChange({ ...row, weight: String(value) })
-                  setPercentAnchor(null)
-                }}
-              >
-                {pct}% — {value.toLocaleString(i18n.language)} {t('dashboard.unit.kg').trim()}
-              </MenuItem>
-            )
-          })}
+          {getWorkingWeights(oneRepMax).map(({ percent, weight }) => (
+            <MenuItem
+              key={percent}
+              onClick={() => {
+                onChange({ ...row, weight: String(weight) })
+                setPercentAnchor(null)
+              }}
+            >
+              {percent}% — {weight.toLocaleString(i18n.language)} {t('dashboard.unit.kg').trim()}
+            </MenuItem>
+          ))}
         </Menu>
       )}
     </Box>

@@ -6,7 +6,8 @@
     "saving": "Saving...",
     "deleting": "Deleting...",
     "decrease": "Decrease: {{label}}",
-    "increase": "Increase: {{label}}"
+    "increase": "Increase: {{label}}",
+    "close": "Close"
   },
   "auth": {
     "signIn": "Sign In",
@@ -107,7 +108,7 @@
       "title": "Log Entry",
       "name": "Exercise Name",
       "weight": "Weight (kg)",
-      "weightPercent": "Weight as % of PR",
+      "weightPercent": "Weight as % of 1RM",
       "reps": "Reps",
       "sets": "Sets",
       "notes": "Notes",
@@ -115,7 +116,6 @@
       "submit": "Log",
       "range": "{{min}} – {{max}}",
       "addedWeight": "Added weight (kg)",
-      "percentOfRecord": "{{percent}}% of PR",
       "lastTime": "Last time, {{date}}",
       "repeat": "Repeat",
       "set": "Set {{number}}",
@@ -135,7 +135,8 @@
         "title": "Close without saving?",
         "confirm": "Close",
         "continue": "Keep editing"
-      }
+      },
+      "percentOfMax": "{{percent}}% of 1RM"
     },
     "table": {
       "empty": "No exercises yet",
@@ -153,7 +154,10 @@
       "title": "Delete Exercise",
       "confirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
     },
-    "newRecord": "New record: {{value}} {{unit}} (+{{difference}})"
+    "newRecord": "New record: {{value}} {{unit}} (+{{difference}})",
+    "newRepRecord_one": "New record for {{count}} rep: {{value}} kg (+{{difference}})",
+    "newRepRecord_other": "New record for {{count}} reps: {{value}} kg (+{{difference}})",
+    "newAddedRecord": "New added weight record: {{value}} kg (+{{difference}})"
   },
   "exerciseDetail": {
     "successLogged": "Entry logged",
@@ -191,6 +195,23 @@
     "deleteDialog": {
       "title": "Delete Entry",
       "confirm": "Are you sure you want to delete this weight entry?"
+    },
+    "records": {
+      "title": "Rep records",
+      "addedTitle": "Added weight records",
+      "estimate": "estimate",
+      "none": "none yet",
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps"
+    },
+    "weights": {
+      "title": "Working weights",
+      "recent": "Estimated 1RM of the last 90 days ≈ {{value}} kg.",
+      "allTime": "All-time estimated 1RM ≈ {{value}} kg: there are no entries in the last 90 days.",
+      "rough": "This is a rough estimate, because all sets are longer than 10 reps.",
+      "manyReps": "10+ reps",
+      "upTo_one": "up to {{count}} rep",
+      "upTo_other": "up to {{count}} reps"
     }
   },
   "wods": {

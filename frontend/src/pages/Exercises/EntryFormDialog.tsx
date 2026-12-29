@@ -17,8 +17,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Exercise } from '../../types/exercise'
-import { getMaxValue } from '../../types/exercise'
 import { formatCalendarDate } from '../../utils/dates'
+import { getToday } from '../Dashboard/metrics'
 import SetRowFields from './SetRowFields'
 import {
   MAX_ROWS,
@@ -30,6 +30,7 @@ import {
   type EntryForm,
 } from './entryForm'
 import { getExerciseOptions, getLastSession } from './history'
+import { getOneRepMax } from './records'
 import { useEntryFormatter } from './useEntryFormatter'
 
 interface EntryFormDialogProps {
@@ -84,7 +85,7 @@ export default function EntryFormDialog({
   const options = useMemo(() => getExerciseOptions(exercises), [exercises])
   const metric = getFormMetric(form)
   const exercise = exercises.find(({ name }) => name === form.name)
-  const record = exercise && getMaxValue(exercise)
+  const oneRepMax = exercise ? getOneRepMax(exercise, getToday()) : null
   const lastSession = mode === 'log' ? getLastSession(exercise) : null
   const isRepsOptional = mode === 'edit' && start.rows[0].reps === ''
   const isDirty = isFormDirty(form, start)
@@ -171,7 +172,7 @@ export default function EntryFormDialog({
                   form.rows.length > 1 ? t('exercises.form.set', { number: i + 1 }) : undefined
                 }
                 metric={metric}
-                record={record}
+                oneRepMax={oneRepMax}
                 isRepsOptional={isRepsOptional}
                 showRequired={showRequired}
                 onChange={(next) =>
