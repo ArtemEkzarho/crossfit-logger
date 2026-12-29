@@ -11,7 +11,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.31.0",
   "dependencies": {
     "@clerk/express": "2.1.112",
     "cors": "2.8.6",
@@ -23,7 +23,7 @@
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",
-    "nodemon": "3.1.14",
+    "nodemon": "3.1.15",
     "tsx": "4.23.16",
     "typescript": "7.1.2"
   }
