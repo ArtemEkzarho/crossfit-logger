@@ -11,6 +11,10 @@ export const lightTheme = createTheme({
     },
   },
   components: {
+    // On closing, focus returns to the page at once. By default the page stays hidden from screen
+    // readers until the end of the animation, and browsers warn about focus in a hidden element.
+    MuiDialog: { defaultProps: { closeAfterTransition: false } },
+    MuiDrawer: { defaultProps: { closeAfterTransition: false } },
     MuiTooltip: {
       styleOverrides: {
         tooltip: {

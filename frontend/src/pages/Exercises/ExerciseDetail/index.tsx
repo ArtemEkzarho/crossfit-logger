@@ -7,7 +7,6 @@ import {
   Snackbar,
   Typography,
 } from '@mui/material'
-import type { SelectChangeEvent } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -15,20 +14,21 @@ import {
   useDeleteExercise,
   useDeleteWeightEntry,
   useExercise,
-  useLogWeight,
   useUpdateWeightEntry,
 } from '../../../api/hooks/useExercises'
 import { useAppNavigation } from '../../../hooks/useAppNavigation'
-import type { ExerciseName, WeightEntry } from '../../../types/exercise'
-import { getExerciseMetric, getMaxValue } from '../../../types/exercise'
+import type { WeightEntry } from '../../../types/exercise'
+import { getExerciseMetric, getMaxAddedWeight, getMaxValue } from '../../../types/exercise'
+import { getToday } from '../../Dashboard/metrics'
 import DeleteConfirmDialog from '../DeleteConfirmDialog'
-import ExerciseFormDialog from '../ExerciseFormDialog'
-import { emptyForm, type ExerciseFormData } from '../exerciseForm'
+import EntryFormDialog from '../EntryFormDialog'
+import LogEntriesDialog from '../LogEntriesDialog'
+import { emptyForm, formFromEntry, toUpdateData, type EntryForm } from '../entryForm'
+import { getOneRepMax, getRepRecords } from '../records'
 import DeleteEntryDialog from './DeleteEntryDialog'
-import EditEntryDialog, { type EditEntryState } from './EditEntryDialog'
 import ExerciseDetailHeader from './ExerciseDetailHeader'
+import RepRecords from './RepRecords'
 import WeightHistory from './WeightHistory'
-import { toUpdateData } from './toUpdateData'
 
 export default function ExerciseDetail() {
   const { name } = useParams<{ name: string }>()
@@ -37,17 +37,12 @@ export default function ExerciseDetail() {
 
   const decodedName = decodeURIComponent(name ?? '')
   const { data: exercise, isLoading, error } = useExercise(decodedName)
-  const logWeight = useLogWeight()
   const updateEntry = useUpdateWeightEntry()
   const deleteEntry = useDeleteWeightEntry()
   const deleteExercise = useDeleteExercise()
 
   const [logFormOpen, setLogFormOpen] = useState(false)
-  const [logFormData, setLogFormData] = useState<ExerciseFormData>({
-    ...emptyForm(),
-    name: decodedName as ExerciseName,
-  })
-  const [editEntry, setEditEntry] = useState<EditEntryState | null>(null)
+  const [editEntry, setEditEntry] = useState<WeightEntry | null>(null)
   const [deleteEntryId, setDeleteEntryId] = useState<string | null>(null)
   const [deleteExerciseOpen, setDeleteExerciseOpen] = useState(false)
   const [snackbar, setSnackbar] = useState<{
@@ -59,56 +54,14 @@ export default function ExerciseDetail() {
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
 
-  const handleLogFormChange =
-    (field: keyof ExerciseFormData) => (e: React.ChangeEvent<HTMLInputElement>) =>
-      setLogFormData((prev) => ({ ...prev, [field]: e.target.value }))
-
-  const handleLogSelectChange = (e: SelectChangeEvent) =>
-    setLogFormData((prev) => ({ ...prev, name: e.target.value as ExerciseName }))
-
-  const handleLogSubmit = async () => {
-    if (!logFormData.name) return
-    const metric = getExerciseMetric(logFormData.name)
-    if (metric === 'weight' && !logFormData.weight) return
-    if (metric === 'reps' && !logFormData.reps) return
-
-    try {
-      await logWeight.mutateAsync({
-        name: logFormData.name,
-        weight: metric === 'weight' ? Number(logFormData.weight) : undefined,
-        reps: logFormData.reps ? Number(logFormData.reps) : undefined,
-        sets: logFormData.sets ? Number(logFormData.sets) : undefined,
-        notes: logFormData.notes || undefined,
-        date: logFormData.date,
-      })
-      showSnackbar(t('exerciseDetail.successLogged'), 'success')
-      setLogFormOpen(false)
-      setLogFormData({ ...emptyForm(), name: decodedName as ExerciseName })
-    } catch (err) {
-      showSnackbar(err instanceof Error ? err.message : 'An error occurred', 'error')
-    }
-  }
-
-  const handleOpenEdit = (entry: WeightEntry) => {
-    setEditEntry({
-      entryId: entry._id,
-      weight: entry.weight?.toString() ?? '',
-      reps: entry.reps?.toString() ?? '',
-      sets: entry.sets?.toString() ?? '',
-      notes: entry.notes ?? '',
-      date: new Date(entry.date).toISOString().split('T')[0],
-    })
-  }
-
-  const handleEditChange = (field: keyof Omit<EditEntryState, 'entryId'>, value: string) =>
-    setEditEntry((prev) => prev && { ...prev, [field]: value })
-
-  const handleEditSubmit = async () => {
+  const handleEditSubmit = async (form: EntryForm) => {
     if (!editEntry) return
-    const metric = getExerciseMetric(decodedName as ExerciseName)
-    const data = toUpdateData(editEntry, metric)
     try {
-      await updateEntry.mutateAsync({ name: decodedName, entryId: editEntry.entryId, data })
+      await updateEntry.mutateAsync({
+        name: decodedName,
+        entryId: editEntry._id,
+        data: toUpdateData(form),
+      })
       showSnackbar(t('exerciseDetail.successUpdated'), 'success')
       setEditEntry(null)
     } catch (err) {
@@ -180,9 +133,8 @@ export default function ExerciseDetail() {
 
   const metric = getExerciseMetric(exercise.name)
   const maxValue = getMaxValue(exercise)
-  const sortedHistory = [...(exercise.weightHistory ?? [])].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  )
+  const today = getToday()
+  const repRecords = getRepRecords(exercise, today)
 
   return (
     <Container maxWidth="lg">
@@ -190,50 +142,54 @@ export default function ExerciseDetail() {
         <ExerciseDetailHeader
           name={exercise.name}
           maxValue={maxValue}
+          maxAddedWeight={getMaxAddedWeight(exercise)}
+          oneRepMax={getOneRepMax(exercise, today)}
           metric={metric}
           onBack={() => goTo(localePath('/exercises'))}
-          onLogWeight={() => {
-            setLogFormData({ ...emptyForm(), name: decodedName as ExerciseName })
-            setLogFormOpen(true)
-          }}
+          onLogWeight={() => setLogFormOpen(true)}
           onDelete={() => setDeleteExerciseOpen(true)}
           onViewDashboard={handleViewDashboard}
         />
 
         <Divider sx={{ mb: 3 }} />
 
+        {repRecords && (
+          <RepRecords
+            records={repRecords}
+            isAddedWeight={metric === 'reps'}
+            onSelect={setEditEntry}
+          />
+        )}
+
         <Typography variant="h5" gutterBottom>
           {t('exerciseDetail.history')}
         </Typography>
 
         <WeightHistory
-          entries={sortedHistory}
+          entries={exercise.weightHistory}
           maxValue={maxValue}
           metric={metric}
-          onEdit={handleOpenEdit}
+          onEdit={setEditEntry}
           onDelete={setDeleteEntryId}
         />
       </Box>
 
-      <ExerciseFormDialog
+      <LogEntriesDialog
         open={logFormOpen}
-        isSaving={logWeight.isPending}
-        formData={logFormData}
-        lockedName={decodedName as ExerciseName}
-        maxValue={maxValue}
-        onFormChange={handleLogFormChange}
-        onSelectChange={handleLogSelectChange}
-        onSubmit={handleLogSubmit}
+        name={exercise.name}
+        exercises={[exercise]}
         onClose={() => setLogFormOpen(false)}
+        onMessage={showSnackbar}
       />
 
-      <EditEntryDialog
+      <EntryFormDialog
         open={!!editEntry}
-        editEntry={editEntry}
+        mode="edit"
+        getInitial={() =>
+          editEntry ? formFromEntry(exercise.name, editEntry) : emptyForm(exercise.name)
+        }
+        exercises={[exercise]}
         isSaving={updateEntry.isPending}
-        metric={metric}
-        maxValue={maxValue}
-        onChange={handleEditChange}
         onSubmit={handleEditSubmit}
         onClose={() => setEditEntry(null)}
       />

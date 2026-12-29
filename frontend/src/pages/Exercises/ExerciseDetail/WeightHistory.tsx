@@ -2,8 +2,8 @@ import { Delete, Edit } from '@mui/icons-material'
 import {
   Box,
   Card,
-  CardContent,
   Chip,
+  Divider,
   IconButton,
   Paper,
   Stack,
@@ -18,9 +18,13 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExerciseMetric, WeightEntry } from '../../../types/exercise'
+import { getBestValue } from '../../../types/exercise'
 import { formatCalendarDate } from '../../../utils/dates'
+import { groupByDay } from '../history'
+import { useEntryFormatter } from '../useEntryFormatter'
 
 interface WeightHistoryProps {
   entries: WeightEntry[]
@@ -28,6 +32,41 @@ interface WeightHistoryProps {
   metric: ExerciseMetric
   onEdit: (entry: WeightEntry) => void
   onDelete: (entryId: string) => void
+}
+
+function EntryActions({
+  entry,
+  onEdit,
+  onDelete,
+}: { entry: WeightEntry } & Pick<WeightHistoryProps, 'onEdit' | 'onDelete'>) {
+  const { t } = useTranslation()
+  return (
+    <Box sx={{ whiteSpace: 'nowrap' }}>
+      <Tooltip title={t('common.edit')}>
+        <IconButton
+          aria-label={t('common.edit')}
+          onClick={(e) => {
+            e.stopPropagation()
+            onEdit(entry)
+          }}
+        >
+          <Edit fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      <Tooltip title={t('common.delete')}>
+        <IconButton
+          aria-label={t('common.delete')}
+          color="error"
+          onClick={(e) => {
+            e.stopPropagation()
+            onDelete(entry._id)
+          }}
+        >
+          <Delete fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  )
 }
 
 export default function WeightHistory({
@@ -41,6 +80,10 @@ export default function WeightHistory({
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isReps = metric === 'reps'
   const { t, i18n } = useTranslation()
+  const formatEntry = useEntryFormatter()
+  const days = groupByDay(entries)
+  const isRecord = (entry: WeightEntry) =>
+    maxValue !== undefined && getBestValue([entry], metric) === maxValue
 
   if (entries.length === 0) {
     return (
@@ -50,182 +93,111 @@ export default function WeightHistory({
     )
   }
 
+  const recordChip = (
+    <Chip label={t('exerciseDetail.weightHistory.pr')} size="small" color="primary" />
+  )
+
   if (isMobile) {
     return (
       <Stack spacing={2}>
-        {entries.map((entry) => {
-          const primaryValue = isReps ? entry.reps : entry.weight
-          const isPR = primaryValue != null && primaryValue === maxValue
-          return (
-            <Card key={entry._id} onClick={() => onEdit(entry)} sx={{ cursor: 'pointer' }}>
-              <CardContent sx={{ pb: '12px !important' }}>
+        {days.map(({ day, entries }) => (
+          <Card key={day}>
+            <Typography variant="body2" color="text.secondary" sx={{ px: 2, pt: 1.5 }}>
+              {formatCalendarDate(day, i18n.language)}
+            </Typography>
+            {entries.map((entry, i) => (
+              <Fragment key={entry._id}>
+                {i > 0 && <Divider sx={{ mx: 2 }} />}
                 <Stack
                   direction="row"
-                  sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+                  onClick={() => onEdit(entry)}
+                  sx={{ alignItems: 'center', pl: 2, pr: 1, py: 0.5, cursor: 'pointer' }}
                 >
-                  <Box>
-                    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline', mb: 0.5 }}>
-                      <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                        {primaryValue ?? '—'}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {isReps
-                          ? t('exerciseDetail.weightHistory.header.reps')
-                          : t('dashboard.unit.kg')}
-                      </Typography>
-                      {isPR && (
-                        <Chip
-                          label={t('exerciseDetail.weightHistory.pr')}
-                          size="small"
-                          color="primary"
-                          sx={{ ml: 1 }}
-                        />
-                      )}
-                    </Stack>
-                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                      <Typography variant="body2" color="text.secondary">
-                        {formatCalendarDate(entry.date, i18n.language)}
-                      </Typography>
-                      {isReps && entry.weight != null && (
-                        <Typography variant="body2" color="text.secondary">
-                          · {entry.weight} {t('dashboard.unit.kg')}
-                        </Typography>
-                      )}
-                      {!isReps && entry.reps != null && (
-                        <Typography variant="body2" color="text.secondary">
-                          · {entry.reps}{' '}
-                          {t('exerciseDetail.weightHistory.header.reps').toLowerCase()}
-                        </Typography>
-                      )}
-                      {entry.sets != null && (
-                        <Typography variant="body2" color="text.secondary">
-                          · {entry.sets}{' '}
-                          {t('exerciseDetail.weightHistory.header.sets').toLowerCase()}
-                        </Typography>
-                      )}
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <Typography sx={{ fontWeight: 700 }}>{formatEntry(entry, metric)}</Typography>
+                      {isRecord(entry) && recordChip}
                     </Stack>
                     {entry.notes && (
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ overflowWrap: 'anywhere' }}
+                      >
                         {entry.notes}
                       </Typography>
                     )}
                   </Box>
-                  <Box>
-                    <Tooltip title={t('common.edit')}>
-                      <IconButton
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onEdit(entry)
-                        }}
-                      >
-                        <Edit fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={t('common.delete')}>
-                      <IconButton
-                        size="small"
-                        color="error"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onDelete(entry._id)
-                        }}
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </Box>
+                  <EntryActions entry={entry} onEdit={onEdit} onDelete={onDelete} />
                 </Stack>
-              </CardContent>
-            </Card>
-          )
-        })}
+              </Fragment>
+            ))}
+          </Card>
+        ))}
       </Stack>
     )
   }
+
+  const hasAddedWeight = isReps && entries.some(({ weight }) => weight != null)
+  const header = (key: string) => t(`exerciseDetail.weightHistory.header.${key}`)
 
   return (
     <TableContainer component={Paper}>
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>{t('exerciseDetail.weightHistory.header.date')}</TableCell>
-            {isReps ? (
-              <TableCell align="right">{t('exerciseDetail.weightHistory.header.reps')}</TableCell>
-            ) : (
-              <TableCell align="right">{t('exerciseDetail.weightHistory.header.weight')}</TableCell>
-            )}
-            {!isReps && (
-              <TableCell align="right">{t('exerciseDetail.weightHistory.header.reps')}</TableCell>
-            )}
-            <TableCell align="right">{t('exerciseDetail.weightHistory.header.sets')}</TableCell>
-            <TableCell>{t('exerciseDetail.weightHistory.header.notes')}</TableCell>
-            <TableCell align="center">{t('exerciseDetail.weightHistory.header.actions')}</TableCell>
+            <TableCell>{header('date')}</TableCell>
+            {!isReps && <TableCell align="right">{header('weight')}</TableCell>}
+            <TableCell align="right">{header('reps')}</TableCell>
+            {hasAddedWeight && <TableCell align="right">{header('addedWeight')}</TableCell>}
+            <TableCell align="right">{header('sets')}</TableCell>
+            <TableCell>{header('notes')}</TableCell>
+            <TableCell align="center">{header('actions')}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {entries.map((entry) => {
-            const primaryValue = isReps ? entry.reps : entry.weight
-            const isPR = primaryValue != null && primaryValue === maxValue
-            return (
-              <TableRow
-                key={entry._id}
-                hover
-                onClick={() => onEdit(entry)}
-                sx={{ cursor: 'pointer' }}
-              >
-                <TableCell>{formatCalendarDate(entry.date, i18n.language)}</TableCell>
-                <TableCell align="right">
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{ alignItems: 'center', justifyContent: 'flex-end' }}
-                  >
-                    <Typography sx={{ fontWeight: isPR ? 700 : 400 }}>
-                      {primaryValue ?? '—'}
-                    </Typography>
-                    {isPR && (
-                      <Chip
-                        label={t('exerciseDetail.weightHistory.pr')}
-                        size="small"
-                        color="primary"
-                      />
-                    )}
-                  </Stack>
-                </TableCell>
-                {!isReps && <TableCell align="right">{entry.reps ?? '—'}</TableCell>}
-                <TableCell align="right">{entry.sets ?? '—'}</TableCell>
-                <TableCell sx={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {entry.notes || '—'}
-                </TableCell>
-                <TableCell align="center">
-                  <Tooltip title={t('common.edit')}>
-                    <IconButton
-                      size="small"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onEdit(entry)
-                      }}
-                    >
-                      <Edit fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={t('common.delete')}>
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onDelete(entry._id)
-                      }}
-                    >
-                      <Delete fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </TableCell>
-              </TableRow>
-            )
-          })}
+          {days.map(({ day, entries }) =>
+            entries.map((entry, i) => {
+              const best = (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ alignItems: 'center', justifyContent: 'flex-end' }}
+                >
+                  {isRecord(entry) && recordChip}
+                  <Typography sx={{ fontWeight: isRecord(entry) ? 700 : 400 }}>
+                    {(isReps ? entry.reps : entry.weight)?.toLocaleString(i18n.language) ?? '—'}
+                  </Typography>
+                </Stack>
+              )
+              // A line only under the last set of the day keeps the day together
+              const isLast = i === entries.length - 1
+              return (
+                <TableRow
+                  key={entry._id}
+                  hover
+                  onClick={() => onEdit(entry)}
+                  sx={{ cursor: 'pointer', '& > td': { border: isLast ? undefined : 0 } }}
+                >
+                  <TableCell>{i === 0 && formatCalendarDate(day, i18n.language)}</TableCell>
+                  <TableCell align="right">{best}</TableCell>
+                  {!isReps && <TableCell align="right">{entry.reps ?? '—'}</TableCell>}
+                  {hasAddedWeight && (
+                    <TableCell align="right">
+                      {entry.weight?.toLocaleString(i18n.language) ?? '—'}
+                    </TableCell>
+                  )}
+                  <TableCell align="right">{entry.sets ?? '—'}</TableCell>
+                  <TableCell sx={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {entry.notes || '—'}
+                  </TableCell>
+                  <TableCell align="center">
+                    <EntryActions entry={entry} onEdit={onEdit} onDelete={onDelete} />
+                  </TableCell>
+                </TableRow>
+              )
+            })
+          )}
         </TableBody>
       </Table>
     </TableContainer>

@@ -15,12 +15,15 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExerciseMetric } from '../../../types/exercise'
-
-const PERCENTAGES = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95]
+import { PERCENTAGES } from '../percentages'
+import { getWorkingWeights, type OneRepMax } from '../records'
 
 interface ExerciseDetailHeaderProps {
   name: string
   maxValue: number | undefined
+  maxAddedWeight?: number
+  /** For barbell exercises: working weights are percentages of it */
+  oneRepMax?: OneRepMax | null
   metric: ExerciseMetric
   onBack: () => void
   onLogWeight: () => void
@@ -31,6 +34,8 @@ interface ExerciseDetailHeaderProps {
 export default function ExerciseDetailHeader({
   name,
   maxValue,
+  maxAddedWeight,
+  oneRepMax,
   metric,
   onBack,
   onLogWeight,
@@ -38,9 +43,33 @@ export default function ExerciseDetailHeader({
   onViewDashboard,
 }: ExerciseDetailHeaderProps) {
   const [open, setOpen] = useState(false)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = (value: number | undefined) => value?.toLocaleString(i18n.language)
+  const isReps = metric === 'reps'
   const unit =
     metric === 'reps' ? t('exerciseDetail.weightHistory.header.reps') : t('dashboard.unit.kg')
+
+  const percentLabel = t(
+    isReps ? 'exerciseDetail.header.percentOfPR' : 'exerciseDetail.weights.title'
+  )
+  const hasPercentages = isReps ? maxValue != null : oneRepMax != null
+  // Every option is a line: percent, value and what to expect
+  const lines = isReps
+    ? PERCENTAGES.map((percent) => ({
+        percent,
+        value: Math.max(1, Math.round(((maxValue ?? 0) * percent) / 100)),
+        hint: null,
+      }))
+    : oneRepMax
+      ? getWorkingWeights(oneRepMax).map(({ percent, weight, reps }) => ({
+          percent,
+          value: weight,
+          hint:
+            reps === null
+              ? t('exerciseDetail.weights.manyReps')
+              : t('exerciseDetail.weights.upTo', { count: reps }),
+        }))
+      : []
 
   return (
     <>
@@ -61,7 +90,7 @@ export default function ExerciseDetailHeader({
           {maxValue != null && (
             <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mt: 1 }}>
               <Typography variant="h2" color="primary" sx={{ fontWeight: 700 }}>
-                {maxValue}
+                {format(maxValue)}
               </Typography>
               <Typography variant="h5" color="text.secondary">
                 {unit}
@@ -71,20 +100,20 @@ export default function ExerciseDetailHeader({
               </Typography>
             </Stack>
           )}
+          {maxAddedWeight != null && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              {t('exerciseDetail.header.maxAddedWeight', { value: format(maxAddedWeight) })}
+            </Typography>
+          )}
         </Box>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Tooltip
-            title={
-              maxValue == null
-                ? t('exerciseDetail.header.noPR')
-                : t('exerciseDetail.header.percentOfPR')
-            }
-          >
+          <Tooltip title={!hasPercentages ? t('exerciseDetail.header.noPR') : percentLabel}>
             <span>
               <IconButton
+                aria-label={percentLabel}
                 onClick={() => setOpen(true)}
-                disabled={maxValue == null}
+                disabled={!hasPercentages}
                 color="primary"
                 sx={{ border: 1, borderColor: 'divider' }}
               >
@@ -94,6 +123,7 @@ export default function ExerciseDetailHeader({
           </Tooltip>
           <Tooltip title={t('exerciseDetail.header.viewInDashboard')}>
             <IconButton
+              aria-label={t('exerciseDetail.header.viewInDashboard')}
               onClick={onViewDashboard}
               color="primary"
               sx={{ border: 1, borderColor: 'divider' }}
@@ -102,7 +132,12 @@ export default function ExerciseDetailHeader({
             </IconButton>
           </Tooltip>
           <Tooltip title={t('common.delete')}>
-            <IconButton onClick={onDelete} color="error" sx={{ border: 1, borderColor: 'divider' }}>
+            <IconButton
+              aria-label={t('common.delete')}
+              onClick={onDelete}
+              color="error"
+              sx={{ border: 1, borderColor: 'divider' }}
+            >
               <Delete />
             </IconButton>
           </Tooltip>
@@ -115,29 +150,41 @@ export default function ExerciseDetailHeader({
       <Dialog open={open} onClose={() => setOpen(false)} fullScreen>
         <DialogTitle>
           <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            {t('exerciseDetail.header.prDialogTitle', { value: maxValue, unit })}
-            <IconButton onClick={() => setOpen(false)}>
+            {isReps
+              ? t('exerciseDetail.header.prDialogTitle', { value: format(maxValue), unit })
+              : t('exerciseDetail.weights.title')}
+            <IconButton aria-label={t('common.close')} onClick={() => setOpen(false)}>
               <ArrowBack />
             </IconButton>
           </Stack>
         </DialogTitle>
         <DialogContent>
+          {oneRepMax && (
+            <Typography color="text.secondary" sx={{ mb: 1 }}>
+              {[
+                t(`exerciseDetail.weights.${oneRepMax.isRecent ? 'recent' : 'allTime'}`, {
+                  value: oneRepMax.value.toLocaleString(i18n.language, {
+                    maximumFractionDigits: 1,
+                  }),
+                }),
+                oneRepMax.isRough && t('exerciseDetail.weights.rough'),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </Typography>
+          )}
           <List disablePadding>
-            {PERCENTAGES.map((pct) => {
-              const value = parseFloat((((maxValue ?? 0) * pct) / 100).toFixed(2))
-              return (
-                <ListItem key={pct} divider sx={{ py: 2 }}>
-                  <Stack direction="row" sx={{ justifyContent: 'space-between', width: '100%' }}>
-                    <Typography variant="h6" color="text.secondary">
-                      {pct}%
-                    </Typography>
-                    <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                      {value} {unit}
-                    </Typography>
-                  </Stack>
-                </ListItem>
-              )
-            })}
+            {lines.map(({ percent, value, hint }) => (
+              <ListItem key={percent} divider sx={{ py: 1.5, gap: 2 }}>
+                <Typography variant="h6" color="text.secondary" sx={{ minWidth: 56 }}>
+                  {percent}%
+                </Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700, flex: 1 }}>
+                  {format(value)} {unit}
+                </Typography>
+                {hint && <Typography color="text.secondary">{hint}</Typography>}
+              </ListItem>
+            ))}
           </List>
         </DialogContent>
       </Dialog>

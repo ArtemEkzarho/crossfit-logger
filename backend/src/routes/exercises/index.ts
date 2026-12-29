@@ -3,9 +3,9 @@ import { requireUser } from '../../middleware/requireUser'
 import { validateBody } from '../../middleware/validateBody'
 import { validateObjectId } from '../../middleware/validateObjectId'
 import { getAnalyticsByName } from './analytics'
-import { updateEntry, deleteEntry } from './entries'
+import { updateEntry, deleteEntry, logEntries } from './entries'
 import { listExercises, getExercise, logWeight, deleteExercise } from './exercises'
-import { logWeightSchema, updateEntrySchema } from './schemas'
+import { logWeightSchema, updateEntrySchema, logEntriesSchema } from './schemas'
 
 const router = express.Router()
 
@@ -22,6 +22,7 @@ router.post('/', validateBody(logWeightSchema), logWeight)
 router.delete('/:name', deleteExercise)
 
 // Entry CRUD
+router.post('/:name/entries', validateBody(logEntriesSchema), logEntries)
 router.put('/:name/entries/:entryId', validateBody(updateEntrySchema), updateEntry)
 router.delete('/:name/entries/:entryId', deleteEntry)
 

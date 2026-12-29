@@ -9,28 +9,21 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import type { SelectChangeEvent } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDeleteExercise, useExercises, useLogWeight } from '../../api/hooks/useExercises'
+import { useExercises } from '../../api/hooks/useExercises'
 import { useAppNavigation } from '../../hooks/useAppNavigation'
-import type { Exercise, ExerciseName } from '../../types/exercise'
-import { getExerciseMetric } from '../../types/exercise'
-import DeleteConfirmDialog from './DeleteConfirmDialog'
-import ExerciseFormDialog from './ExerciseFormDialog'
+import type { ExerciseName } from '../../types/exercise'
 import ExercisesTable from './ExercisesTable'
-import { emptyForm, type ExerciseFormData } from './exerciseForm'
+import LogEntriesDialog from './LogEntriesDialog'
 
 export default function Exercises() {
   const { goTo, localePath } = useAppNavigation()
   const { data: exercises, isLoading, error } = useExercises()
-  const logWeight = useLogWeight()
-  const deleteExercise = useDeleteExercise()
   const { t } = useTranslation()
 
   const [formOpen, setFormOpen] = useState(false)
-  const [formData, setFormData] = useState<ExerciseFormData>(emptyForm)
-  const [deleteTarget, setDeleteTarget] = useState<Exercise | null>(null)
+  const [formExercise, setFormExercise] = useState<ExerciseName>()
   const [snackbar, setSnackbar] = useState<{
     open: boolean
     message: string
@@ -41,64 +34,9 @@ export default function Exercises() {
     severity: 'success',
   })
 
-  const handleOpenCreate = () => {
-    setFormData(emptyForm())
+  const handleOpenForm = (name?: ExerciseName) => {
+    setFormExercise(name)
     setFormOpen(true)
-  }
-
-  const handleCloseForm = () => {
-    setFormOpen(false)
-    setFormData(emptyForm())
-  }
-
-  const handleFormChange =
-    (field: keyof ExerciseFormData) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFormData((prev) => ({ ...prev, [field]: e.target.value }))
-    }
-
-  const handleSelectChange = (e: SelectChangeEvent) => {
-    setFormData((prev) => ({ ...prev, name: e.target.value as ExerciseName }))
-  }
-
-  const handleSubmit = async () => {
-    if (!formData.name) return
-    const metric = getExerciseMetric(formData.name)
-    if (metric === 'weight' && !formData.weight) return
-    if (metric === 'reps' && !formData.reps) return
-
-    try {
-      await logWeight.mutateAsync({
-        name: formData.name,
-        weight: metric === 'weight' ? Number(formData.weight) : undefined,
-        reps: formData.reps ? Number(formData.reps) : undefined,
-        sets: formData.sets ? Number(formData.sets) : undefined,
-        notes: formData.notes || undefined,
-        date: formData.date,
-      })
-      setSnackbar({ open: true, message: t('exercises.successLogged'), severity: 'success' })
-      handleCloseForm()
-    } catch (err) {
-      setSnackbar({
-        open: true,
-        message: err instanceof Error ? err.message : 'An error occurred',
-        severity: 'error',
-      })
-    }
-  }
-
-  const handleConfirmDelete = async () => {
-    if (!deleteTarget) return
-    try {
-      await deleteExercise.mutateAsync(deleteTarget.name)
-      setSnackbar({ open: true, message: t('exercises.successDeleted'), severity: 'success' })
-      setDeleteTarget(null)
-    } catch (err) {
-      setSnackbar({
-        open: true,
-        message: err instanceof Error ? err.message : 'An error occurred',
-        severity: 'error',
-      })
-    }
   }
 
   if (isLoading) {
@@ -154,7 +92,7 @@ export default function Exercises() {
               {t('exercises.subtitle')}
             </Typography>
           </Box>
-          <Button variant="contained" startIcon={<Add />} onClick={handleOpenCreate}>
+          <Button variant="contained" startIcon={<Add />} onClick={() => handleOpenForm()}>
             {t('exercises.addButton')}
           </Button>
         </Stack>
@@ -162,26 +100,15 @@ export default function Exercises() {
         <ExercisesTable
           exercises={exercises ?? []}
           onNavigate={(name) => goTo(localePath(`/exercises/${encodeURIComponent(name)}`))}
-          onCreate={handleOpenCreate}
-          onDelete={setDeleteTarget}
+          onLog={handleOpenForm}
         />
 
-        <ExerciseFormDialog
+        <LogEntriesDialog
           open={formOpen}
-          isSaving={logWeight.isPending}
-          formData={formData}
-          onFormChange={handleFormChange}
-          onSelectChange={handleSelectChange}
-          onSubmit={handleSubmit}
-          onClose={handleCloseForm}
-        />
-
-        <DeleteConfirmDialog
-          open={!!deleteTarget}
-          exercise={deleteTarget}
-          isDeleting={deleteExercise.isPending}
-          onConfirm={handleConfirmDelete}
-          onClose={() => setDeleteTarget(null)}
+          name={formExercise}
+          exercises={exercises ?? []}
+          onClose={() => setFormOpen(false)}
+          onMessage={(message, severity) => setSnackbar({ open: true, message, severity })}
         />
 
         <Snackbar

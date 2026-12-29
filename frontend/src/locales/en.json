@@ -4,7 +4,10 @@
     "delete": "Delete",
     "edit": "Edit",
     "saving": "Saving...",
-    "deleting": "Deleting..."
+    "deleting": "Deleting...",
+    "decrease": "Decrease: {{label}}",
+    "increase": "Increase: {{label}}",
+    "close": "Close"
   },
   "auth": {
     "signIn": "Sign In",
@@ -99,25 +102,41 @@
   "exercises": {
     "title": "Exercises",
     "subtitle": "Track and manage your workout exercises.",
-    "addButton": "Add Exercise",
-    "successLogged": "Weight logged successfully",
-    "successDeleted": "Exercise deleted",
+    "addButton": "Log Entry",
     "error": "Failed to load exercises: {{message}}",
     "form": {
       "title": "Log Entry",
-      "newTitle": "New Exercise",
       "name": "Exercise Name",
       "weight": "Weight (kg)",
-      "weightHelper": "1 – 300 kg",
-      "weightPercent": "% of Max",
-      "weightPercentHelper": "% of your personal best",
+      "weightPercent": "Weight as % of 1RM",
       "reps": "Reps",
-      "repsHelper": "1 – 500",
       "sets": "Sets",
-      "setsHelper": "1 – 10",
       "notes": "Notes",
       "date": "Date",
-      "submit": "Log"
+      "submit": "Log",
+      "range": "{{min}} – {{max}}",
+      "addedWeight": "Added weight (kg)",
+      "lastTime": "Last time, {{date}}",
+      "repeat": "Repeat",
+      "set": "Set {{number}}",
+      "addSet": "Add set",
+      "removeSet": "Remove set",
+      "groups": {
+        "recent": "Recent",
+        "weight": "Barbell",
+        "reps": "Bodyweight"
+      },
+      "errors": {
+        "required": "Fill in this field",
+        "range": "Must be from {{min}} to {{max}}",
+        "whole": "Must be a whole number"
+      },
+      "discard": {
+        "title": "Close without saving?",
+        "confirm": "Close",
+        "continue": "Keep editing"
+      },
+      "percentOfMax": "{{percent}}% of 1RM"
     },
     "table": {
       "empty": "No exercises yet",
@@ -134,7 +153,11 @@
     "deleteDialog": {
       "title": "Delete Exercise",
       "confirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
-    }
+    },
+    "newRecord": "New record: {{value}} {{unit}} (+{{difference}})",
+    "newRepRecord_one": "New record for {{count}} rep: {{value}} kg (+{{difference}})",
+    "newRepRecord_other": "New record for {{count}} reps: {{value}} kg (+{{difference}})",
+    "newAddedRecord": "New added weight record: {{value}} kg (+{{difference}})"
   },
   "exerciseDetail": {
     "successLogged": "Entry logged",
@@ -149,7 +172,8 @@
       "percentOfPR": "% of PR",
       "viewInDashboard": "View in Dashboard",
       "logEntry": "Log Entry",
-      "prDialogTitle": "% of PR ({{value}} {{unit}})"
+      "prDialogTitle": "% of PR ({{value}} {{unit}})",
+      "maxAddedWeight": "Biggest added weight: {{value}} kg"
     },
     "weightHistory": {
       "empty": "No entries yet. Log your first entry!",
@@ -160,7 +184,8 @@
         "reps": "Reps",
         "sets": "Sets",
         "notes": "Notes",
-        "actions": "Actions"
+        "actions": "Actions",
+        "addedWeight": "Added (kg)"
       }
     },
     "editDialog": {
@@ -170,6 +195,23 @@
     "deleteDialog": {
       "title": "Delete Entry",
       "confirm": "Are you sure you want to delete this weight entry?"
+    },
+    "records": {
+      "title": "Rep records",
+      "addedTitle": "Added weight records",
+      "estimate": "estimate",
+      "none": "none yet",
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps"
+    },
+    "weights": {
+      "title": "Working weights",
+      "recent": "Estimated 1RM of the last 90 days ≈ {{value}} kg.",
+      "allTime": "All-time estimated 1RM ≈ {{value}} kg: there are no entries in the last 90 days.",
+      "rough": "This is a rough estimate, because all sets are longer than 10 reps.",
+      "manyReps": "10+ reps",
+      "upTo_one": "up to {{count}} rep",
+      "upTo_other": "up to {{count}} reps"
     }
   },
   "wods": {
@@ -243,8 +285,6 @@
       "roundsHelper": "1 – 50",
       "duration": "Duration (min)",
       "durationHelper": "1 – 120 min",
-      "decrease": "Decrease: {{label}}",
-      "increase": "Increase: {{label}}",
       "minutesSummary": "{{minutes}} min",
       "tabataSummary": "{{work}} / {{rest}} s × {{rounds}}"
     },

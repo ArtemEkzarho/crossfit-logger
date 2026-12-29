@@ -75,6 +75,78 @@ describe('POST /api/exercises', () => {
   })
 })
 
+describe('POST /api/exercises/:name/entries', () => {
+  const logEntries = (entries: unknown, name = 'Back Squat') =>
+    request(app)
+      .post(`/api/exercises/${encodeURIComponent(name)}/entries`)
+      .set('x-user', 'alice')
+      .send({ entries })
+  const set = { weight: 80, reps: 5, sets: 2, date: '2026-01-02' }
+
+  it('logs several sets at once, after the earlier ones and in the given order', async () => {
+    await log({ name: 'Back Squat', weight: 60 }).expect(201)
+    const res = await logEntries([
+      { ...set, notes: 'easy' },
+      { ...set, weight: 90 },
+      { ...set, weight: 100, reps: 3 },
+    ]).expect(201)
+
+    expect(await Exercise.countDocuments()).toBe(1)
+    expect(res.body).toMatchObject({ userId: 'alice', name: 'Back Squat' })
+    expect(res.body.weightHistory.map((e: { weight: number }) => e.weight)).toEqual([
+      60, 80, 90, 100,
+    ])
+    expect(res.body.weightHistory[1]).toMatchObject({
+      ...set,
+      notes: 'easy',
+      date: '2026-01-02T00:00:00.000Z',
+    })
+  })
+
+  it('creates the exercise with the first entry', async () => {
+    await logEntries([set]).expect(201)
+
+    expect(await Exercise.countDocuments({ userId: 'alice', name: 'Back Squat' })).toBe(1)
+  })
+
+  it('accepts added weight for a bodyweight exercise', async () => {
+    const res = await logEntries([{ ...set, weight: 20 }], 'Pull Up').expect(201)
+
+    expect(res.body.weightHistory[0]).toMatchObject({ weight: 20, reps: 5 })
+  })
+
+  it.each([
+    ['no entries', []],
+    ['more than 10 entries', Array(11).fill(set)],
+    ['entries that are not a list', set],
+    ['missing entries', undefined],
+    ['one wrong entry among good ones', [set, { ...set, weight: 301 }]],
+    ['a weight exercise without weight', [set, { ...set, weight: undefined }]],
+    ['a missing date', [{ ...set, date: undefined }]],
+  ])('rejects %s and saves nothing', async (_case, entries) => {
+    const res = await logEntries(entries).expect(400)
+
+    expect(res.body.error).toEqual(expect.any(String))
+    expect(await Exercise.countDocuments()).toBe(0)
+  })
+
+  it('rejects a bodyweight exercise without reps', async () => {
+    await logEntries([{ ...set, reps: undefined }], 'Pull Up').expect(400)
+  })
+
+  it('rejects an unknown exercise', async () => {
+    await logEntries([set], 'Nope').expect(400)
+    expect(await Exercise.countDocuments()).toBe(0)
+  })
+
+  it('requires signing in', async () => {
+    await request(app)
+      .post('/api/exercises/Deadlift/entries')
+      .send({ entries: [set] })
+      .expect(401)
+  })
+})
+
 describe('PUT /api/exercises/:name/entries/:entryId', () => {
   const logEntry = async () => {
     const res = await log({ name: 'Back Squat', weight: 80, reps: 5, notes: 'ok' })
@@ -101,6 +173,17 @@ describe('PUT /api/exercises/:name/entries/:entryId', () => {
     expect(entry).not.toHaveProperty('reps')
     expect(entry).not.toHaveProperty('sets')
     expect(entry).not.toHaveProperty('notes')
+  })
+
+  it('removes added weight from a bodyweight exercise, but not weight from a barbell one', async () => {
+    const pullUp = await log({ name: 'Pull Up', reps: 5, weight: 20 }).expect(201)
+    const pullUpId = pullUp.body.weightHistory[0]._id
+    const res = await updateEntry(pullUpId, { weight: null }, 'Pull Up').expect(200)
+    expect(res.body.weightHistory[0]).not.toHaveProperty('weight')
+    expect(res.body.weightHistory[0].reps).toBe(5)
+
+    const squat = await log({ name: 'Back Squat', weight: 90 }).expect(201)
+    await updateEntry(squat.body.weightHistory[0]._id, { weight: null }).expect(400)
   })
 
   it('does not remove reps from a bodyweight exercise', async () => {

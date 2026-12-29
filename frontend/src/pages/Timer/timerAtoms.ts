@@ -1,4 +1,5 @@
 import { atom, type Getter, type Setter } from 'jotai'
+import type { StepRange } from '../../utils/step'
 import { savedAtom } from './savedAtom'
 import {
   DURATION_RANGE,
@@ -6,7 +7,6 @@ import {
   TABATA_ROUNDS_RANGE,
   TABATA_WORK_RANGE,
   isInRange,
-  type SettingRange,
 } from './settings'
 import {
   MODES,
@@ -26,7 +26,7 @@ export const PRE_COUNTDOWN = 5
 
 // ── Config atoms (persist across resets and reloads) ──────────────────────────
 
-const settingAtom = (key: string, initial: number, range: SettingRange) =>
+const settingAtom = (key: string, initial: number, range: StepRange) =>
   savedAtom(key, initial, (value) => isInRange(value, range))
 
 export const modeAtom = savedAtom<Mode>('timer.mode', 'AMRAP', (value): value is Mode =>

@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ExerciseName, LogWeightData, UpdateWeightEntryData } from '../../types/exercise'
+import type { ExerciseName, LogEntryData, UpdateWeightEntryData } from '../../types/exercise'
 import {
   deleteExercise,
   deleteWeightEntry,
   getExerciseAnalytics,
   getExerciseByName,
   getExercises,
-  logWeight,
+  logEntries,
   updateWeightEntry,
 } from '../exercises'
 import { useAuthToken } from './useAuthToken'
@@ -40,12 +40,13 @@ export function useExercise(name: string) {
   })
 }
 
-export function useLogWeight() {
+export function useLogEntries() {
   const getToken = useAuthToken()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: LogWeightData) => logWeight(data, await getToken()),
+    mutationFn: async ({ name, entries }: { name: ExerciseName; entries: LogEntryData[] }) =>
+      logEntries(name, entries, await getToken()),
     onSuccess: (exercise) => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
       queryClient.setQueryData(['exercises', exercise.name], exercise)
