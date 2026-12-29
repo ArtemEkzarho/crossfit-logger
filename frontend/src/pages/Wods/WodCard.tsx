@@ -14,21 +14,13 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Wod, WodResult } from '../../types/wod'
 import { WOD_TYPE_COLORS, formatResult } from '../../types/wod'
+import { formatCalendarDate } from '../../utils/dates'
 
 interface WodCardProps {
   wod: Wod
   onDelete: (id: string) => void
   onAddResult: (wod: Wod) => void
   onDeleteResult: (wodId: string, resultId: string) => void
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString(undefined, {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
 }
 
 function formatMovement(m: Wod['movements'][0]) {
@@ -86,7 +78,7 @@ function ResultRow({
 }
 
 export default function WodCard({ wod, onDelete, onAddResult, onDeleteResult }: WodCardProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useUser()
   const isCreator = wod.createdBy === user?.id
 
@@ -107,7 +99,7 @@ export default function WodCard({ wod, onDelete, onAddResult, onDeleteResult }: 
               sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}
             >
               <Typography variant="caption" color="text.secondary">
-                {formatDate(wod.date)}
+                {formatCalendarDate(wod.date, i18n.language, { weekday: 'short' })}
               </Typography>
               <Chip
                 label={t(`wods.types.${wod.type}`)}

@@ -9,7 +9,10 @@ import Exercise, { EXERCISE_NAMES, getExerciseMetric } from '../src/models/Exerc
 import { app } from './app';
 
 const log = (body: object | undefined) =>
-  request(app).post('/api/exercises').set('x-user', 'alice').send(body);
+  request(app)
+    .post('/api/exercises')
+    .set('x-user', 'alice')
+    .send(body && { date: '2026-01-02', ...body });
 
 const updateEntry = (entryId: string, body: object, name = 'Back Squat') =>
   request(app)
@@ -28,7 +31,7 @@ describe('POST /api/exercises', () => {
   it('logs entries of one exercise into one document', async () => {
     const entry = { weight: 82.5, reps: 5, sets: 3, notes: 'easy' };
 
-    await log({ name: 'Back Squat', ...entry, date: '2026-01-02' }).expect(201);
+    await log({ name: 'Back Squat', ...entry }).expect(201);
     const res = await log({ name: 'Back Squat', weight: 90 }).expect(201);
 
     expect(await Exercise.countDocuments()).toBe(1);
@@ -39,13 +42,6 @@ describe('POST /api/exercises', () => {
 
   it('logs a bodyweight exercise without weight', async () => {
     await log({ name: 'Pull Up', reps: 12 }).expect(201);
-  });
-
-  it('uses the current date when the date is empty', async () => {
-    const res = await log({ name: 'Pull Up', reps: 12, date: '' }).expect(201);
-
-    const { date } = res.body.weightHistory[0];
-    expect(Date.now() - new Date(date).getTime()).toBeLessThan(60_000);
   });
 
   it.each([
@@ -61,6 +57,9 @@ describe('POST /api/exercises', () => {
     ['too many sets', { name: 'Back Squat', weight: 50, sets: 11 }],
     ['too long notes', { name: 'Back Squat', weight: 50, notes: 'x'.repeat(301) }],
     ['invalid date', { name: 'Back Squat', weight: 50, date: '2026-13-45' }],
+    ['date with time', { name: 'Back Squat', weight: 50, date: '2026-01-02T22:30:00Z' }],
+    ['empty date', { name: 'Back Squat', weight: 50, date: '' }],
+    ['missing date', { name: 'Back Squat', weight: 50, date: undefined }],
     ['no body', undefined],
   ])('rejects %s', async (_case, body) => {
     const res = await log(body).expect(400);
@@ -93,7 +92,26 @@ describe('PUT /api/exercises/:name/entries/:entryId', () => {
     });
   });
 
+  it('removes fields set to null', async () => {
+    const res = await updateEntry(await logEntry(), { reps: null, sets: null, notes: null });
+
+    expect(res.status).toBe(200);
+    const [entry] = res.body.weightHistory;
+    expect(entry.weight).toBe(80);
+    expect(entry).not.toHaveProperty('reps');
+    expect(entry).not.toHaveProperty('sets');
+    expect(entry).not.toHaveProperty('notes');
+  });
+
+  it('does not remove reps from a bodyweight exercise', async () => {
+    const { body } = await log({ name: 'Pull Up', reps: 12 });
+
+    await updateEntry(body.weightHistory[0]._id, { reps: null }, 'Pull Up').expect(400);
+    expect((await Exercise.findOne().orFail()).weightHistory[0].reps).toBe(12);
+  });
+
   it.each([
+    ['empty date', { date: '' }],
     ['negative weight', { weight: -5 }],
     ['too large weight', { weight: 1000 }],
     ['cleared weight', { weight: null }],

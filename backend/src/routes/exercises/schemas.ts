@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { optionalDate, optionalInt } from '../../middleware/validateBody';
+import { calendarDate, optionalInt } from '../../middleware/validateBody';
 import { EXERCISE_NAMES, getExerciseMetric } from '../../models/Exercise';
 
 const entryFields = {
@@ -7,10 +7,17 @@ const entryFields = {
   reps: optionalInt(1, 500),
   sets: optionalInt(1, 10),
   notes: z.string().max(300).optional(),
-  date: optionalDate,
+  date: calendarDate,
 };
 
-export const updateEntrySchema = z.object(entryFields);
+// Missing fields stay unchanged, null removes the field
+export const updateEntrySchema = z.object({
+  weight: entryFields.weight,
+  reps: entryFields.reps.nullable(),
+  sets: entryFields.sets.nullable(),
+  notes: entryFields.notes.nullable(),
+  date: calendarDate.optional(),
+});
 
 export const logWeightSchema = z
   .object({ name: z.enum(EXERCISE_NAMES, { error: 'Unknown exercise' }), ...entryFields })

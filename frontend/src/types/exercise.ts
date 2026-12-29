@@ -109,10 +109,11 @@ export interface LogWeightData {
   date: string
 }
 
+/** Null removes the field from the entry */
 export interface UpdateWeightEntryData {
   weight?: number
-  reps?: number
-  sets?: number
-  notes?: string
+  reps?: number | null
+  sets?: number | null
+  notes?: string | null
   date?: string
 }

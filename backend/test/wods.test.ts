@@ -8,7 +8,7 @@ const createWod = (user: string, body: object = {}) =>
   request(app)
     .post('/api/wods')
     .set('x-user', user)
-    .send({ type: 'forTime', ...body });
+    .send({ type: 'forTime', date: '2026-01-02', ...body });
 
 const addResult = (user: string, wodId: string, body: object = {}) =>
   request(app)
@@ -26,7 +26,7 @@ it('rejects requests without a signed-in user', async () => {
 describe('POST /api/wods', () => {
   it('saves the fields the client may set', async () => {
     const fields = {
-      date: '2026-01-02T00:00:00.000Z',
+      date: '2026-01-02',
       type: 'amrap',
       name: 'Cindy',
       movements: [{ name: 'Pull Up', reps: 5 }],
@@ -35,7 +35,12 @@ describe('POST /api/wods', () => {
 
     const res = await createWod('alice', fields).expect(201);
 
-    expect(res.body).toMatchObject({ ...fields, createdBy: 'alice', results: [] });
+    expect(res.body).toMatchObject({
+      ...fields,
+      date: '2026-01-02T00:00:00.000Z',
+      createdBy: 'alice',
+      results: [],
+    });
   });
 
   it('ignores the author, results and id sent by the client', async () => {
@@ -60,6 +65,8 @@ describe('POST /api/wods validation', () => {
     ['missing type', { type: undefined }],
     ['invalid date', { date: 'yesterday' }],
     ['numeric date', { date: 5 }],
+    ['empty date', { date: '' }],
+    ['missing date', { date: undefined }],
     ['name of a wrong type', { name: { a: 1 } }],
     ['too long name', { name: 'x'.repeat(101) }],
     ['too long notes', { notes: 'x'.repeat(1001) }],
@@ -72,12 +79,6 @@ describe('POST /api/wods validation', () => {
   ])('rejects %s', async (_case, body) => {
     await createWod('alice', body).expect(400);
     expect(await Wod.countDocuments()).toBe(0);
-  });
-
-  it('uses the current date when the date is empty', async () => {
-    const res = await createWod('alice', { date: '' }).expect(201);
-
-    expect(Date.now() - new Date(res.body.date).getTime()).toBeLessThan(60_000);
   });
 });
 

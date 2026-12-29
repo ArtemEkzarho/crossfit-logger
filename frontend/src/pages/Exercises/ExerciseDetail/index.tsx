@@ -19,7 +19,7 @@ import {
   useUpdateWeightEntry,
 } from '../../../api/hooks/useExercises'
 import { useAppNavigation } from '../../../hooks/useAppNavigation'
-import type { ExerciseName, UpdateWeightEntryData, WeightEntry } from '../../../types/exercise'
+import type { ExerciseName, WeightEntry } from '../../../types/exercise'
 import { getExerciseMetric, getMaxValue } from '../../../types/exercise'
 import DeleteConfirmDialog from '../DeleteConfirmDialog'
 import ExerciseFormDialog, { emptyForm, type ExerciseFormData } from '../ExerciseFormDialog'
@@ -27,6 +27,7 @@ import DeleteEntryDialog from './DeleteEntryDialog'
 import EditEntryDialog, { type EditEntryState } from './EditEntryDialog'
 import ExerciseDetailHeader from './ExerciseDetailHeader'
 import WeightHistory from './WeightHistory'
+import { toUpdateData } from './toUpdateData'
 
 export default function ExerciseDetail() {
   const { name } = useParams<{ name: string }>()
@@ -42,7 +43,7 @@ export default function ExerciseDetail() {
 
   const [logFormOpen, setLogFormOpen] = useState(false)
   const [logFormData, setLogFormData] = useState<ExerciseFormData>({
-    ...emptyForm,
+    ...emptyForm(),
     name: decodedName as ExerciseName,
   })
   const [editEntry, setEditEntry] = useState<EditEntryState | null>(null)
@@ -81,7 +82,7 @@ export default function ExerciseDetail() {
       })
       showSnackbar(t('exerciseDetail.successLogged'), 'success')
       setLogFormOpen(false)
-      setLogFormData({ ...emptyForm, name: decodedName as ExerciseName })
+      setLogFormData({ ...emptyForm(), name: decodedName as ExerciseName })
     } catch (err) {
       showSnackbar(err instanceof Error ? err.message : 'An error occurred', 'error')
     }
@@ -104,13 +105,7 @@ export default function ExerciseDetail() {
   const handleEditSubmit = async () => {
     if (!editEntry) return
     const metric = getExerciseMetric(decodedName as ExerciseName)
-    const data: UpdateWeightEntryData = {
-      weight: metric === 'weight' && editEntry.weight ? Number(editEntry.weight) : undefined,
-      reps: editEntry.reps ? Number(editEntry.reps) : undefined,
-      sets: editEntry.sets ? Number(editEntry.sets) : undefined,
-      notes: editEntry.notes || undefined,
-      date: editEntry.date,
-    }
+    const data = toUpdateData(editEntry, metric)
     try {
       await updateEntry.mutateAsync({ name: decodedName, entryId: editEntry.entryId, data })
       showSnackbar(t('exerciseDetail.successUpdated'), 'success')
@@ -197,7 +192,7 @@ export default function ExerciseDetail() {
           metric={metric}
           onBack={() => goTo(localePath('/exercises'))}
           onLogWeight={() => {
-            setLogFormData({ ...emptyForm, name: decodedName as ExerciseName })
+            setLogFormData({ ...emptyForm(), name: decodedName as ExerciseName })
             setLogFormOpen(true)
           }}
           onDelete={() => setDeleteExerciseOpen(true)}

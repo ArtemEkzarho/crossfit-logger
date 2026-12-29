@@ -32,7 +32,7 @@ export async function logWeight(req: any, res: Response) {
     const { userId } = getAuth(req);
     const { name, weight, reps, sets, notes, date } = req.body;
 
-    const entry = { weight, reps, sets, notes, date: date ?? new Date() };
+    const entry = { weight, reps, sets, notes, date };
 
     const exercise = await Exercise.findOneAndUpdate(
       { userId, name },

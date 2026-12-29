@@ -41,13 +41,13 @@ export default function Exercises() {
   })
 
   const handleOpenCreate = () => {
-    setFormData(emptyForm)
+    setFormData(emptyForm())
     setFormOpen(true)
   }
 
   const handleCloseForm = () => {
     setFormOpen(false)
-    setFormData(emptyForm)
+    setFormData(emptyForm())
   }
 
   const handleFormChange =

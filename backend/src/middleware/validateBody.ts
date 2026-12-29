@@ -20,8 +20,8 @@ export function validateBody(schema: z.ZodType) {
 
 export const optionalInt = (min: number, max: number) => z.number().int().min(min).max(max).optional();
 
-// The date inputs send YYYY-MM-DD, or an empty string when cleared
-export const optionalDate = z
-  .union([z.iso.date(), z.iso.datetime(), z.literal('')], { error: 'Invalid date' })
-  .optional()
-  .transform((value) => (value ? new Date(value) : undefined));
+// A calendar day (YYYY-MM-DD), stored as UTC midnight. Only the client knows the user's current day,
+// so the server never fills it in.
+export const calendarDate = z.iso
+  .date({ error: 'Expected a date as YYYY-MM-DD' })
+  .transform((value) => new Date(value));

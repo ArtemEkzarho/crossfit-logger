@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { optionalDate, optionalInt } from '../../middleware/validateBody';
+import { calendarDate, optionalInt } from '../../middleware/validateBody';
 import { WOD_TYPES } from '../../models/Wod';
 
 const MAX_COUNT = 10_000;
@@ -16,7 +16,7 @@ const movementSchema = z.object({
 });
 
 export const createWodSchema = z.object({
-  date: optionalDate,
+  date: calendarDate,
   type: z.enum(WOD_TYPES),
   name: z.string().trim().max(100).optional(),
   movements: z.array(movementSchema).max(50).optional(),

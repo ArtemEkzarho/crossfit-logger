@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { EXERCISE_NAMES } from '../../types/exercise'
 import type { WodMovement, WodType } from '../../types/wod'
 import { WOD_TYPES } from '../../types/wod'
+import { todayISO } from '../../utils/dates'
 
 export interface WodFormData {
   date: string
@@ -31,7 +32,7 @@ export interface WodFormData {
 }
 
 export const emptyWodForm = (): WodFormData => ({
-  date: new Date().toISOString().split('T')[0],
+  date: todayISO(),
   type: 'forTime',
   name: '',
   movements: [{ name: '', reps: undefined, weight: undefined, sets: undefined }],
@@ -208,7 +209,7 @@ export default function WodFormDialog({
 
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button onClick={onSubmit} variant="contained" disabled={isSaving}>
+        <Button onClick={onSubmit} variant="contained" disabled={isSaving || !formData.date}>
           {isSaving ? t('common.saving') : t('wods.form.submit')}
         </Button>
       </DialogActions>

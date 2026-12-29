@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import { Types } from 'mongoose';
 import { getAuth } from '@clerk/express';
-import Exercise from '../../models/Exercise';
+import Exercise, { getExerciseMetric } from '../../models/Exercise';
 
 export async function updateEntry(req: any, res: Response) {
   try {
@@ -12,17 +12,20 @@ export async function updateEntry(req: any, res: Response) {
     }
     const entryId = new Types.ObjectId(req.params.entryId);
 
-    const { weight, reps, sets, notes, date } = req.body;
-    const update: Record<string, unknown> = {};
-    if (weight !== undefined) update['weightHistory.$.weight'] = weight;
-    if (reps !== undefined) update['weightHistory.$.reps'] = reps;
-    if (sets !== undefined) update['weightHistory.$.sets'] = sets;
-    if (notes !== undefined) update['weightHistory.$.notes'] = notes;
-    if (date !== undefined) update['weightHistory.$.date'] = date;
+    if (req.body.reps === null && getExerciseMetric(req.params.name) === 'reps') {
+      return res.status(400).json({ error: `reps: Required for ${req.params.name}` });
+    }
+
+    const set: Record<string, unknown> = {};
+    const unset: Record<string, 1> = {};
+    for (const [field, value] of Object.entries(req.body)) {
+      if (value === null) unset[`weightHistory.$.${field}`] = 1;
+      else if (value !== undefined) set[`weightHistory.$.${field}`] = value;
+    }
 
     const exercise = await Exercise.findOneAndUpdate(
       { userId, name: req.params.name, 'weightHistory._id': entryId },
-      { $set: update },
+      { $set: set, $unset: unset },
       { returnDocument: 'after' }
     );
 
