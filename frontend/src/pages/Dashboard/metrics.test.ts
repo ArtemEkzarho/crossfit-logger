@@ -14,6 +14,17 @@ import { day, entry } from './testData'
 
 const DATE = '2026-01-15'
 
+describe('bodyweight exercise with added weight', () => {
+  const plain = entry(DATE, { reps: 15 })
+  const weighted = entry(DATE, { reps: 5, weight: 20 })
+
+  it('is left out of the best reps, but counts in the volume', () => {
+    expect(scoreEntry(weighted, 'reps')).toBeNull()
+    expect(getDailyBest([weighted, plain], 'reps')).toMatchObject([[day(DATE), { value: 15 }]])
+    expect(getEntryVolume(weighted, 'Pull Up')).toBe(5)
+  })
+})
+
 describe('available metrics', () => {
   it('have no estimated 1RM for bodyweight exercises', () => {
     expect(getAvailableMetrics('Back Squat')).toEqual(['e1rm', 'max', 'volume', 'progress'])
@@ -58,7 +69,8 @@ describe('scoreEntry', () => {
     const e = entry(DATE, { weight: 90, reps: 5 })
 
     expect(scoreEntry(e, 'weight')).toEqual({ value: 90, entry: e })
-    expect(scoreEntry(e, 'reps')).toEqual({ value: 5, entry: e })
+    const pushUps = entry(DATE, { reps: 5 })
+    expect(scoreEntry(pushUps, 'reps')).toEqual({ value: 5, entry: pushUps })
   })
 
   it('returns null when the needed value is missing', () => {

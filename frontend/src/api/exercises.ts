@@ -1,4 +1,4 @@
-import type { Exercise, LogWeightData, UpdateWeightEntryData } from '../types/exercise'
+import type { Exercise, ExerciseName, LogEntryData, UpdateWeightEntryData } from '../types/exercise'
 import { request } from './client'
 
 const exercisePath = (name: string) => `/exercises/${encodeURIComponent(name)}`
@@ -15,8 +15,11 @@ export function getExerciseByName(name: string, token: string) {
   return request<Exercise>(exercisePath(name), token)
 }
 
-export function logWeight(data: LogWeightData, token: string) {
-  return request<Exercise>('/exercises', token, { method: 'POST', body: data })
+export function logEntries(name: ExerciseName, entries: LogEntryData[], token: string) {
+  return request<Exercise>(`${exercisePath(name)}/entries`, token, {
+    method: 'POST',
+    body: { entries },
+  })
 }
 
 export function updateWeightEntry(

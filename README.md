@@ -4,7 +4,7 @@ A web app for logging CrossFit workouts and following progress. It works on phon
 
 ## Features
 
-- **Exercises** — log weight, reps, sets and notes for 27 exercises. Barbell exercises are measured in kg, bodyweight ones in reps. Each exercise has its history, personal record and a table of percentages of the record for planning working weights.
+- **Exercises** — log weight, reps, sets and notes for 27 exercises. Barbell exercises are measured in kg, bodyweight ones in reps. Several sets can be logged at once or repeated from the last time, also with added weight for bodyweight exercises. Each exercise has its history, personal record and a table of percentages of the record for planning working weights.
 - **WODs** — a shared board of workouts (For Time, AMRAP, EMOM, Tabata or custom). Everyone can add a WOD and log their result, scaled or Rx; only the author can delete a WOD or a result.
 - **Analytics** — estimated 1RM, best result, weekly volume and progress in percent, for periods from 7 days to a year. Your own line stands out, and others can be picked for comparison.
 - **Timer** — AMRAP, EMOM, For Time and Tabata with sound signals. It keeps the screen on and the time right even after the phone was locked. Works without signing in.
@@ -98,21 +98,22 @@ The list of exercises is kept in two places that must match: `backend/src/models
 
 All routes except `/health` need a Clerk session token in the `Authorization: Bearer` header.
 
-| Method | Path                                    | Description                                            |
-| ------ | --------------------------------------- | ------------------------------------------------------ |
-| GET    | `/health`                               | 200 when the database is connected, 503 when it is not |
-| GET    | `/api/exercises`                        | Your exercises                                         |
-| GET    | `/api/exercises/:name`                  | One of your exercises                                  |
-| POST   | `/api/exercises`                        | Log an entry; creates the exercise if needed           |
-| DELETE | `/api/exercises/:name`                  | Delete an exercise with its history                    |
-| PUT    | `/api/exercises/:name/entries/:entryId` | Change an entry                                        |
-| DELETE | `/api/exercises/:name/entries/:entryId` | Delete an entry                                        |
-| GET    | `/api/exercises/analytics/:name`        | Everyone's history of an exercise                      |
-| GET    | `/api/wods`                             | The latest 200 WODs with results                       |
-| POST   | `/api/wods`                             | Add a WOD                                              |
-| DELETE | `/api/wods/:id`                         | Delete your WOD                                        |
-| POST   | `/api/wods/:id/results`                 | Log your result                                        |
-| DELETE | `/api/wods/:id/results/:resultId`       | Delete your result                                     |
+| Method | Path                                    | Description                                              |
+| ------ | --------------------------------------- | -------------------------------------------------------- |
+| GET    | `/health`                               | 200 when the database is connected, 503 when it is not   |
+| GET    | `/api/exercises`                        | Your exercises                                           |
+| GET    | `/api/exercises/:name`                  | One of your exercises                                    |
+| POST   | `/api/exercises/:name/entries`          | Log 1–10 entries at once; creates the exercise if needed |
+| POST   | `/api/exercises`                        | Log one entry (used by older versions of the app)        |
+| DELETE | `/api/exercises/:name`                  | Delete an exercise with its history                      |
+| PUT    | `/api/exercises/:name/entries/:entryId` | Change an entry                                          |
+| DELETE | `/api/exercises/:name/entries/:entryId` | Delete an entry                                          |
+| GET    | `/api/exercises/analytics/:name`        | Everyone's history of an exercise                        |
+| GET    | `/api/wods`                             | The latest 200 WODs with results                         |
+| POST   | `/api/wods`                             | Add a WOD                                                |
+| DELETE | `/api/wods/:id`                         | Delete your WOD                                          |
+| POST   | `/api/wods/:id/results`                 | Log your result                                          |
+| DELETE | `/api/wods/:id/results/:resultId`       | Delete your result                                       |
 
 Dates are calendar days in the `YYYY-MM-DD` form, stored as UTC midnight.
 

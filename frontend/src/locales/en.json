@@ -4,7 +4,9 @@
     "delete": "Delete",
     "edit": "Edit",
     "saving": "Saving...",
-    "deleting": "Deleting..."
+    "deleting": "Deleting...",
+    "decrease": "Decrease: {{label}}",
+    "increase": "Increase: {{label}}"
   },
   "auth": {
     "signIn": "Sign In",
@@ -99,25 +101,41 @@
   "exercises": {
     "title": "Exercises",
     "subtitle": "Track and manage your workout exercises.",
-    "addButton": "Add Exercise",
-    "successLogged": "Weight logged successfully",
-    "successDeleted": "Exercise deleted",
+    "addButton": "Log Entry",
     "error": "Failed to load exercises: {{message}}",
     "form": {
       "title": "Log Entry",
-      "newTitle": "New Exercise",
       "name": "Exercise Name",
       "weight": "Weight (kg)",
-      "weightHelper": "1 – 300 kg",
-      "weightPercent": "% of Max",
-      "weightPercentHelper": "% of your personal best",
+      "weightPercent": "Weight as % of PR",
       "reps": "Reps",
-      "repsHelper": "1 – 500",
       "sets": "Sets",
-      "setsHelper": "1 – 10",
       "notes": "Notes",
       "date": "Date",
-      "submit": "Log"
+      "submit": "Log",
+      "range": "{{min}} – {{max}}",
+      "addedWeight": "Added weight (kg)",
+      "percentOfRecord": "{{percent}}% of PR",
+      "lastTime": "Last time, {{date}}",
+      "repeat": "Repeat",
+      "set": "Set {{number}}",
+      "addSet": "Add set",
+      "removeSet": "Remove set",
+      "groups": {
+        "recent": "Recent",
+        "weight": "Barbell",
+        "reps": "Bodyweight"
+      },
+      "errors": {
+        "required": "Fill in this field",
+        "range": "Must be from {{min}} to {{max}}",
+        "whole": "Must be a whole number"
+      },
+      "discard": {
+        "title": "Close without saving?",
+        "confirm": "Close",
+        "continue": "Keep editing"
+      }
     },
     "table": {
       "empty": "No exercises yet",
@@ -134,7 +152,8 @@
     "deleteDialog": {
       "title": "Delete Exercise",
       "confirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
-    }
+    },
+    "newRecord": "New record: {{value}} {{unit}} (+{{difference}})"
   },
   "exerciseDetail": {
     "successLogged": "Entry logged",
@@ -149,7 +168,8 @@
       "percentOfPR": "% of PR",
       "viewInDashboard": "View in Dashboard",
       "logEntry": "Log Entry",
-      "prDialogTitle": "% of PR ({{value}} {{unit}})"
+      "prDialogTitle": "% of PR ({{value}} {{unit}})",
+      "maxAddedWeight": "Biggest added weight: {{value}} kg"
     },
     "weightHistory": {
       "empty": "No entries yet. Log your first entry!",
@@ -160,7 +180,8 @@
         "reps": "Reps",
         "sets": "Sets",
         "notes": "Notes",
-        "actions": "Actions"
+        "actions": "Actions",
+        "addedWeight": "Added (kg)"
       }
     },
     "editDialog": {
@@ -243,8 +264,6 @@
       "roundsHelper": "1 – 50",
       "duration": "Duration (min)",
       "durationHelper": "1 – 120 min",
-      "decrease": "Decrease: {{label}}",
-      "increase": "Increase: {{label}}",
       "minutesSummary": "{{minutes}} min",
       "tabataSummary": "{{work}} / {{rest}} s × {{rounds}}"
     },

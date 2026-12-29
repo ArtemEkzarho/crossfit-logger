@@ -4,7 +4,9 @@
     "delete": "Видалити",
     "edit": "Редагувати",
     "saving": "Збереження...",
-    "deleting": "Видалення..."
+    "deleting": "Видалення...",
+    "decrease": "Зменшити: {{label}}",
+    "increase": "Збільшити: {{label}}"
   },
   "auth": {
     "signIn": "Увійти",
@@ -99,25 +101,41 @@
   "exercises": {
     "title": "Вправи",
     "subtitle": "Відстежуйте та керуйте своїми вправами.",
-    "addButton": "Додати вправу",
-    "successLogged": "Вагу успішно записано",
-    "successDeleted": "Вправу видалено",
+    "addButton": "Новий запис",
     "error": "Помилка завантаження вправ: {{message}}",
     "form": {
       "title": "Новий запис",
-      "newTitle": "Нова вправа",
       "name": "Назва вправи",
       "weight": "Вага (кг)",
-      "weightHelper": "1 – 300 кг",
-      "weightPercent": "% від рекорду",
-      "weightPercentHelper": "% від вашого особистого рекорду",
+      "weightPercent": "Вага у % від рекорду",
       "reps": "Повторення",
-      "repsHelper": "1 – 500",
       "sets": "Підходи",
-      "setsHelper": "1 – 10",
       "notes": "Нотатки",
       "date": "Дата",
-      "submit": "Записати"
+      "submit": "Записати",
+      "range": "{{min}} – {{max}}",
+      "addedWeight": "Додаткова вага (кг)",
+      "percentOfRecord": "{{percent}}% від рекорду",
+      "lastTime": "Минулого разу, {{date}}",
+      "repeat": "Повторити",
+      "set": "Підхід {{number}}",
+      "addSet": "Додати підхід",
+      "removeSet": "Прибрати підхід",
+      "groups": {
+        "recent": "Недавні",
+        "weight": "Зі штангою",
+        "reps": "З власною вагою"
+      },
+      "errors": {
+        "required": "Заповніть це поле",
+        "range": "Має бути від {{min}} до {{max}}",
+        "whole": "Має бути ціле число"
+      },
+      "discard": {
+        "title": "Закрити без збереження?",
+        "confirm": "Закрити",
+        "continue": "Продовжити"
+      }
     },
     "table": {
       "empty": "Вправ ще немає",
@@ -134,7 +152,8 @@
     "deleteDialog": {
       "title": "Видалити вправу",
       "confirm": "Ви впевнені, що хочете видалити «{{name}}»? Цю дію неможливо скасувати."
-    }
+    },
+    "newRecord": "Новий рекорд: {{value}} {{unit}} (+{{difference}})"
   },
   "exerciseDetail": {
     "successLogged": "Запис додано",
@@ -149,7 +168,8 @@
       "percentOfPR": "% від рекорду",
       "viewInDashboard": "Показати в дашборді",
       "logEntry": "Новий запис",
-      "prDialogTitle": "% від рекорду ({{value}} {{unit}})"
+      "prDialogTitle": "% від рекорду ({{value}} {{unit}})",
+      "maxAddedWeight": "Найбільша додаткова вага: {{value}} кг"
     },
     "weightHistory": {
       "empty": "Записів ще немає. Додайте перший запис!",
@@ -160,7 +180,8 @@
         "reps": "Повтор",
         "sets": "Підходи",
         "notes": "Нотатки",
-        "actions": "Дії"
+        "actions": "Дії",
+        "addedWeight": "Дод. вага (кг)"
       }
     },
     "editDialog": {
@@ -243,8 +264,6 @@
       "roundsHelper": "1 – 50",
       "duration": "Тривалість (хв)",
       "durationHelper": "1 – 120 хв",
-      "decrease": "Зменшити: {{label}}",
-      "increase": "Збільшити: {{label}}",
       "minutesSummary": "{{minutes}} хв",
       "tabataSummary": "{{work}} / {{rest}} с × {{rounds}}"
     },

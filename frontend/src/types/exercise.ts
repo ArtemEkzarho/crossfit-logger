@@ -89,19 +89,32 @@ export interface Exercise {
   updatedAt: string
 }
 
-export function getMaxValue(exercise: Exercise): number | undefined {
-  if (!exercise.weightHistory?.length) return undefined
-  const metric = getExerciseMetric(exercise.name)
-  if (metric === 'reps') {
-    const values = exercise.weightHistory.map((e) => e.reps).filter((v): v is number => v != null)
-    return values.length ? Math.max(...values) : undefined
-  }
-  const values = exercise.weightHistory.map((e) => e.weight).filter((v): v is number => v != null)
-  return values.length ? Math.max(...values) : undefined
+type Result = Pick<WeightEntry, 'weight' | 'reps'>
+
+const getMax = (values: (number | undefined)[]): number | undefined => {
+  const known = values.filter((value) => value != null)
+  return known.length ? Math.max(...known) : undefined
 }
 
-export interface LogWeightData {
-  name: ExerciseName
+/** Reps done with added weight can't be compared with plain ones, so they don't count */
+export function getBestValue(results: Result[], metric: ExerciseMetric): number | undefined {
+  return metric === 'reps'
+    ? getMax(results.filter(({ weight }) => weight == null).map(({ reps }) => reps))
+    : getMax(results.map(({ weight }) => weight))
+}
+
+/** The personal record */
+export function getMaxValue({ name, weightHistory }: Exercise): number | undefined {
+  return getBestValue(weightHistory, getExerciseMetric(name))
+}
+
+/** The biggest added weight; only for bodyweight exercises */
+export function getMaxAddedWeight({ name, weightHistory }: Exercise): number | undefined {
+  if (getExerciseMetric(name) === 'weight') return undefined
+  return getMax(weightHistory.map(({ weight }) => weight))
+}
+
+export interface LogEntryData {
   weight?: number
   reps?: number
   sets?: number
@@ -111,7 +124,7 @@ export interface LogWeightData {
 
 /** Null removes the field from the entry */
 export interface UpdateWeightEntryData {
-  weight?: number
+  weight?: number | null
   reps?: number | null
   sets?: number | null
   notes?: string | null

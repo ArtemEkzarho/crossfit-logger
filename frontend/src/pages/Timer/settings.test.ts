@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cleanDigits, parseSetting, stepSetting } from './settings'
+import { stepNumber } from '../../utils/step'
+import { cleanDigits, parseSetting } from './settings'
 
 const WORK = { min: 5, max: 300, step: 5 }
 
@@ -38,13 +39,13 @@ describe('buttons', () => {
     [5, -1, 5],
     [300, 1, 300],
   ] as const)('%i with direction %i gives %i', (value, direction, expected) => {
-    expect(stepSetting(value, direction, WORK)).toBe(expected)
+    expect(stepNumber(value, direction, WORK)).toBe(expected)
   })
 
   it('goes from the minimum of 1 to round values', () => {
     const rest = { min: 1, max: 300, step: 5 }
 
-    expect(stepSetting(1, 1, rest)).toBe(5)
-    expect(stepSetting(5, -1, rest)).toBe(1)
+    expect(stepNumber(1, 1, rest)).toBe(5)
+    expect(stepNumber(5, -1, rest)).toBe(1)
   })
 })

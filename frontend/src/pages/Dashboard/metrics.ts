@@ -34,7 +34,10 @@ export function getScore(metric: ChartMetric, exercise: ExerciseName): Score {
 }
 
 export function scoreEntry(entry: WeightEntry, score: Score): Point | null {
-  if (score === 'reps') return entry.reps == null ? null : { value: entry.reps, entry }
+  if (score === 'reps') {
+    // Reps done with added weight can't be compared with plain ones
+    return entry.reps == null || entry.weight != null ? null : { value: entry.reps, entry }
+  }
   if (entry.weight == null) return null
   if (score === 'weight') return { value: entry.weight, entry }
 

@@ -1,4 +1,4 @@
-import { Add, ChevronRight, Delete } from '@mui/icons-material'
+import { Add, ChevronRight } from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -20,23 +20,19 @@ import {
   useTheme,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { Exercise } from '../../types/exercise'
+import type { Exercise, ExerciseName } from '../../types/exercise'
 import { getExerciseMetric, getMaxValue } from '../../types/exercise'
 import { formatCalendarDate } from '../../utils/dates'
+import { getLastSession } from './history'
 
 interface ExercisesTableProps {
   exercises: Exercise[]
   onNavigate: (name: string) => void
-  onCreate: () => void
-  onDelete: (exercise: Exercise) => void
+  /** Without a name the user chooses the exercise in the form */
+  onLog: (name?: ExerciseName) => void
 }
 
-export default function ExercisesTable({
-  exercises,
-  onNavigate,
-  onCreate,
-  onDelete,
-}: ExercisesTableProps) {
+export default function ExercisesTable({ exercises, onNavigate, onLog }: ExercisesTableProps) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const { t, i18n } = useTranslation()
@@ -50,7 +46,7 @@ export default function ExercisesTable({
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {t('exercises.table.emptyDesc')}
         </Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={onCreate}>
+        <Button variant="contained" startIcon={<Add />} onClick={() => onLog()}>
           {t('exercises.table.logEntry')}
         </Button>
       </Paper>
@@ -63,7 +59,7 @@ export default function ExercisesTable({
         {exercises.map((exercise) => {
           const maxValue = getMaxValue(exercise)
           const metric = getExerciseMetric(exercise.name)
-          const lastEntry = exercise.weightHistory?.[exercise.weightHistory.length - 1]
+          const lastDay = getLastSession(exercise)?.day
           return (
             <Card
               key={exercise._id}
@@ -85,14 +81,14 @@ export default function ExercisesTable({
                     >
                       {maxValue != null && (
                         <Chip
-                          label={`${maxValue} ${metric === 'reps' ? t('exerciseDetail.weightHistory.header.reps') : t('dashboard.unit.kg')}`}
+                          label={`${maxValue.toLocaleString(i18n.language)} ${metric === 'reps' ? t('exerciseDetail.weightHistory.header.reps') : t('dashboard.unit.kg')}`}
                           size="small"
                           color="primary"
                         />
                       )}
-                      {lastEntry && (
+                      {lastDay && (
                         <Chip
-                          label={formatCalendarDate(lastEntry.date, i18n.language)}
+                          label={formatCalendarDate(lastDay, i18n.language)}
                           size="small"
                           variant="outlined"
                         />
@@ -105,16 +101,17 @@ export default function ExercisesTable({
                     </Stack>
                   </Box>
                   <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                    <Tooltip title={t('common.delete')}>
+                    <Tooltip title={t('exerciseDetail.header.logEntry')}>
                       <IconButton
-                        size="small"
-                        color="error"
+                        aria-label={`${t('exerciseDetail.header.logEntry')}: ${exercise.name}`}
+                        color="primary"
                         onClick={(e) => {
                           e.stopPropagation()
-                          onDelete(exercise)
+                          onLog(exercise.name)
                         }}
+                        sx={{ width: 44, height: 44 }}
                       >
-                        <Delete fontSize="small" />
+                        <Add />
                       </IconButton>
                     </Tooltip>
                     <ChevronRight color="action" />
@@ -144,7 +141,7 @@ export default function ExercisesTable({
           {exercises.map((exercise) => {
             const maxValue = getMaxValue(exercise)
             const metric = getExerciseMetric(exercise.name)
-            const lastEntry = exercise.weightHistory?.[exercise.weightHistory.length - 1]
+            const lastDay = getLastSession(exercise)?.day
             return (
               <TableRow
                 key={exercise._id}
@@ -158,7 +155,7 @@ export default function ExercisesTable({
                 <TableCell align="right">
                   {maxValue != null ? (
                     <Typography color="primary" sx={{ fontWeight: 700 }}>
-                      {maxValue}{' '}
+                      {maxValue.toLocaleString(i18n.language)}{' '}
                       {metric === 'reps'
                         ? t('exerciseDetail.weightHistory.header.reps')
                         : t('dashboard.unit.kg')}
@@ -168,25 +165,24 @@ export default function ExercisesTable({
                   )}
                 </TableCell>
                 <TableCell align="right">{exercise.weightHistory.length}</TableCell>
-                <TableCell>
-                  {lastEntry ? formatCalendarDate(lastEntry.date, i18n.language) : '—'}
-                </TableCell>
+                <TableCell>{lastDay ? formatCalendarDate(lastDay, i18n.language) : '—'}</TableCell>
                 <TableCell align="center">
                   <Stack
                     direction="row"
                     spacing={0.5}
                     sx={{ alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Tooltip title={t('common.delete')}>
+                    <Tooltip title={t('exerciseDetail.header.logEntry')}>
                       <IconButton
-                        size="small"
-                        color="error"
+                        aria-label={`${t('exerciseDetail.header.logEntry')}: ${exercise.name}`}
+                        color="primary"
                         onClick={(e) => {
                           e.stopPropagation()
-                          onDelete(exercise)
+                          onLog(exercise.name)
                         }}
+                        sx={{ width: 44, height: 44 }}
                       >
-                        <Delete fontSize="small" />
+                        <Add />
                       </IconButton>
                     </Tooltip>
                     <ChevronRight color="action" />

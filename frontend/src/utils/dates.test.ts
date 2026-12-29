@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dayOf, getToday, weekStartOf } from '../pages/Dashboard/metrics'
-import { emptyForm } from '../pages/Exercises/exerciseForm'
+import { emptyForm } from '../pages/Exercises/entryForm'
 import { emptyWodForm } from '../pages/Wods/wodForm'
 import { formatCalendarDate, todayISO } from './dates'
 
