@@ -1,17 +1,8 @@
 import { Response } from 'express';
 import { Types } from 'mongoose';
 import { getAuth } from '@clerk/express';
-import { clerkClient } from '@clerk/express';
 import Wod from '../../models/Wod';
-
-async function resolveUserName(userId: string): Promise<string> {
-  try {
-    const user = await clerkClient.users.getUser(userId);
-    return user.username || [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Unknown';
-  } catch {
-    return 'Unknown';
-  }
-}
+import { getUserNames } from '../../services/userNames';
 
 export async function listWods(_req: unknown, res: Response) {
   try {
@@ -51,7 +42,7 @@ export async function addResult(req: any, res: Response) {
   try {
     const { userId } = getAuth(req);
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
-    const userName = await resolveUserName(userId);
+    const userName = (await getUserNames([userId])).get(userId);
 
     // Pick fields explicitly so the client cannot log a result as another user
     const { timeSeconds, rounds, reps, totalReps, notes, rxd } = req.body;
