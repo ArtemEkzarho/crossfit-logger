@@ -1,10 +1,14 @@
-import { Paper, Stack, Typography } from '@mui/material'
+import { Box, Paper, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { usePlotArea } from 'recharts'
 import type { ExerciseMetric } from '../../types/exercise'
 import UserMarker from './UserMarker'
 import type { ChartRow, ChartSeries } from './buildChartData'
 import { addDays, type ChartMetric, type Point } from './metrics'
 import { useFormatters } from './useFormatters'
+
+/** On phones it leaves a part of the chart visible */
+const PHONE_WIDTH = 200
 
 interface ChartTooltipProps {
   active?: boolean
@@ -17,6 +21,9 @@ interface ChartTooltipProps {
 export default function ChartTooltip({ active, row, series, metric, unit }: ChartTooltipProps) {
   const { t } = useTranslation()
   const { formatDate, formatEntry, formatPercent, formatShortDate, formatValue } = useFormatters()
+
+  // A wider tooltip would stick out of the chart and make the page scroll sideways
+  const plotWidth = usePlotArea()?.width ?? PHONE_WIDTH
 
   const users = row ? series.filter(({ userId }) => row.points[userId]) : []
   if (!active || !row || users.length === 0) return null
@@ -31,7 +38,15 @@ export default function ChartTooltip({ active, row, series, metric, unit }: Char
   }
 
   return (
-    <Paper elevation={3} sx={{ p: 1.5 }}>
+    <Paper
+      elevation={3}
+      sx={{
+        p: { xs: 1, sm: 1.5 },
+        maxWidth: { xs: Math.min(PHONE_WIDTH, plotWidth), sm: plotWidth },
+        overflowWrap: 'anywhere',
+        whiteSpace: 'normal',
+      }}
+    >
       <Typography variant="subtitle2" gutterBottom>
         {metric === 'volume'
           ? `${formatShortDate(row.day)} – ${formatDate(addDays(row.day, 6))}`
@@ -44,7 +59,13 @@ export default function ChartTooltip({ active, row, series, metric, unit }: Char
             variant="body2"
             sx={{ fontWeight: emphasis === 'own' || emphasis === 'highlighted' ? 700 : 400 }}
           >
-            {name}: {describe(row.points[userId]!)}
+            {name}:{' '}
+            <Box
+              component="span"
+              sx={{ display: { xs: metric === 'volume' ? 'inline' : 'block', sm: 'inline' } }}
+            >
+              {describe(row.points[userId]!)}
+            </Box>
           </Typography>
         </Stack>
       ))}
