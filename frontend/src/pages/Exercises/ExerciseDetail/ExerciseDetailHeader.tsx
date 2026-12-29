@@ -102,11 +102,7 @@ export default function ExerciseDetailHeader({
             </IconButton>
           </Tooltip>
           <Tooltip title={t('common.delete')}>
-            <IconButton
-              onClick={onDelete}
-              color="error"
-              sx={{ border: 1, borderColor: 'divider' }}
-            >
+            <IconButton onClick={onDelete} color="error" sx={{ border: 1, borderColor: 'divider' }}>
               <Delete />
             </IconButton>
           </Tooltip>

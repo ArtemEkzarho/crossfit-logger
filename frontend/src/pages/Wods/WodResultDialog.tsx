@@ -59,7 +59,6 @@ export default function WodResultDialog({
       <DialogTitle>{t('wods.results.dialog.title')}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
-
           {wodType === 'forTime' && (
             <Stack direction="row" spacing={2}>
               <TextField
@@ -130,7 +129,6 @@ export default function WodResultDialog({
             value={formData.notes}
             onChange={(e) => set({ notes: e.target.value })}
           />
-
         </Stack>
       </DialogContent>
 

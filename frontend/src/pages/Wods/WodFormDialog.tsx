@@ -80,7 +80,6 @@ export default function WodFormDialog({
       <DialogTitle>{t('wods.form.title')}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
-
           <Stack direction="row" spacing={2}>
             <TextField
               label={t('wods.form.date')}
@@ -146,7 +145,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.reps ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { reps: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        reps: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 1 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -157,7 +158,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.weight ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { weight: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        weight: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 0 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -168,7 +171,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.sets ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { sets: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        sets: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 1 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -196,7 +201,6 @@ export default function WodFormDialog({
             value={formData.notes}
             onChange={(e) => set({ notes: e.target.value })}
           />
-
         </Stack>
       </DialogContent>
 

@@ -60,13 +60,12 @@ export default function WeightHistory({
           const primaryValue = isReps ? entry.reps : entry.weight
           const isPR = primaryValue != null && primaryValue === maxValue
           return (
-            <Card
-              key={entry._id}
-              onClick={() => onEdit(entry)}
-              sx={{ cursor: 'pointer' }}
-            >
+            <Card key={entry._id} onClick={() => onEdit(entry)} sx={{ cursor: 'pointer' }}>
               <CardContent sx={{ pb: '12px !important' }}>
-                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <Stack
+                  direction="row"
+                  sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+                >
                   <Box>
                     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline', mb: 0.5 }}>
                       <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -180,8 +179,14 @@ export default function WeightHistory({
               >
                 <TableCell>{formatDate(entry.date)}</TableCell>
                 <TableCell align="right">
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'flex-end' }}>
-                    <Typography sx={{ fontWeight: isPR ? 700 : 400 }}>{primaryValue ?? '—'}</Typography>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: 'center', justifyContent: 'flex-end' }}
+                  >
+                    <Typography sx={{ fontWeight: isPR ? 700 : 400 }}>
+                      {primaryValue ?? '—'}
+                    </Typography>
                     {isPR && (
                       <Chip
                         label={t('exerciseDetail.weightHistory.pr')}

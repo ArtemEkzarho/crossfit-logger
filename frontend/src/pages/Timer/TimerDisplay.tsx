@@ -93,7 +93,13 @@ export default function TimerDisplay() {
             {fmt(displaySec)}
           </Typography>
           <Box
-            sx={{ mt: 2, minHeight: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+            sx={{
+              mt: 2,
+              minHeight: 40,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             {status === 'done' ? (
               <Chip label={t('timer.display.done')} color="error" size="medium" />

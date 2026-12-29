@@ -36,7 +36,7 @@ export type ExerciseMetric = 'weight' | 'reps'
 
 export const EXERCISE_DEFINITIONS: Record<ExerciseName, { metric: ExerciseMetric }> = {
   // Barbell — weight
-  'Deadlift': { metric: 'weight' },
+  Deadlift: { metric: 'weight' },
   'Power Clean': { metric: 'weight' },
   'Squat Clean': { metric: 'weight' },
   'Clean and Jerk': { metric: 'weight' },
@@ -47,10 +47,10 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseName, { metric: ExerciseMetric
   'Overhead Squat': { metric: 'weight' },
   'Push Press': { metric: 'weight' },
   'Strict Press': { metric: 'weight' },
-  'Thruster': { metric: 'weight' },
+  Thruster: { metric: 'weight' },
   'Power Snatch': { metric: 'weight' },
   'Hang Power Snatch': { metric: 'weight' },
-  'Snatch': { metric: 'weight' },
+  Snatch: { metric: 'weight' },
   'Back Lunges': { metric: 'weight' },
   // Bodyweight — reps
   'Push Up': { metric: 'reps' },
@@ -61,7 +61,7 @@ export const EXERCISE_DEFINITIONS: Record<ExerciseName, { metric: ExerciseMetric
   'Toes to Bar': { metric: 'reps' },
   'Sit Up': { metric: 'reps' },
   'Air Squat': { metric: 'reps' },
-  'Burpee': { metric: 'reps' },
+  Burpee: { metric: 'reps' },
   'Box Jump': { metric: 'reps' },
   'Double Under': { metric: 'reps' },
 }

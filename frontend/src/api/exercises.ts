@@ -2,7 +2,7 @@ import type { Exercise, LogWeightData, UpdateWeightEntryData } from '../types/ex
 
 // In development, use empty string to go through Vite proxy
 // In production, use VITE_API_URL
-const API_URL = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL || '')
+const API_URL = import.meta.env.DEV ? '' : import.meta.env.VITE_API_URL || ''
 
 async function fetchWithAuth(url: string, options: RequestInit = {}, token: string) {
   const response = await fetch(url, {

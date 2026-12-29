@@ -74,10 +74,18 @@ export default function ExercisesTable({
               sx={{ cursor: 'pointer' }}
             >
               <CardContent>
-                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                <Stack
+                  direction="row"
+                  sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+                >
                   <Box>
                     <Typography variant="h6">{exercise.name}</Typography>
-                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5 }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      useFlexGap
+                      sx={{ flexWrap: 'wrap', mt: 0.5 }}
+                    >
                       {maxValue != null && (
                         <Chip
                           label={`${maxValue} ${metric === 'reps' ? t('exerciseDetail.weightHistory.header.reps') : t('dashboard.unit.kg')}`}
@@ -161,7 +169,11 @@ export default function ExercisesTable({
                 <TableCell align="right">{exercise.weightHistory.length}</TableCell>
                 <TableCell>{lastEntry ? formatDate(lastEntry.date) : '—'}</TableCell>
                 <TableCell align="center">
-                  <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', justifyContent: 'center' }}>
+                  <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ alignItems: 'center', justifyContent: 'center' }}
+                  >
                     <Tooltip title={t('common.delete')}>
                       <IconButton
                         size="small"

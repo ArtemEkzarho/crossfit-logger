@@ -94,9 +94,18 @@ export default function WodCard({ wod, onDelete, onAddResult, onDeleteResult }: 
     <Card variant="outlined">
       <CardContent>
         {/* Header */}
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}
+        >
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}
+            >
               <Typography variant="caption" color="text.secondary">
                 {formatDate(wod.date)}
               </Typography>
@@ -144,7 +153,10 @@ export default function WodCard({ wod, onDelete, onAddResult, onDeleteResult }: 
         <Divider sx={{ my: 1 }} />
 
         {/* Results */}
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}
+        >
           <Typography variant="subtitle2">{t('wods.results.title')}</Typography>
           <Tooltip title={t('wods.results.add')}>
             <IconButton size="small" color="primary" onClick={() => onAddResult(wod)}>
