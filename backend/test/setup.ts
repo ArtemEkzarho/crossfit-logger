@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
-import { MongoMemoryServer } from 'mongodb-memory-server-core'
 import mongoose from 'mongoose'
-import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
+import { randomUUID } from 'node:crypto'
+import { afterAll, beforeAll, beforeEach, inject, vi } from 'vitest'
 import { clearUserNameCache } from '../src/services/userNames'
 
 // The signed-in user comes from the x-user header instead of a Clerk session
@@ -18,16 +18,15 @@ vi.mock('@clerk/express', () => ({
   },
 }))
 
-let mongo: MongoMemoryServer
-
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create()
-  await mongoose.connect(mongo.getUri())
+  // Test files run in parallel, so each one gets its own database
+  await mongoose.connect(inject('mongoUri'), { dbName: `test-${randomUUID()}` })
+  // Build the indexes here: on a busy machine they would use up the time limit of the first test
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()))
 })
 
 afterAll(async () => {
   await mongoose.disconnect()
-  await mongo?.stop()
 })
 
 beforeEach(async () => {
