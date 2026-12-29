@@ -1,22 +1,16 @@
-export const USER_COLORS = [
-  '#8884d8',
-  '#82ca9d',
-  '#ff7c43',
-  '#ffc658',
-  '#0088fe',
-  '#00c49f',
-  '#ff8042',
-  '#a4de6c',
-  '#d0ed57',
-  '#8dd1e1',
-  '#e05c5c',
-  '#b48ead',
-  '#f4a261',
-  '#2a9d8f',
-  '#e9c46a',
-  '#264653',
-  '#e76f51',
-  '#457b9d',
-  '#a8dadc',
-  '#6d6875',
-]
+/** Always the viewer's, never given to anyone else */
+export const OWN_COLOR = '#257de0'
+
+/** The order matters: neighbours stay distinguishable with color blindness */
+const COLORS = ['#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+
+export type Marker = 'circle' | 'square' | 'triangle'
+const MARKERS: Marker[] = ['circle', 'square', 'triangle']
+
+/** More hues would look alike, so once they run out the marker changes instead */
+export function getUserLook(index: number): { color: string; marker: Marker } {
+  return {
+    color: COLORS[index % COLORS.length],
+    marker: MARKERS[Math.floor(index / COLORS.length) % MARKERS.length],
+  }
+}

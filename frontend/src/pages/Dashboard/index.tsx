@@ -7,6 +7,7 @@ import { EXERCISE_NAMES, type ExerciseName } from '../../types/exercise'
 import AnalyticsChart from './AnalyticsChart'
 import ChartFilters from './ChartFilters'
 import { PERIOD_OPTIONS, type Period } from './ChartFilters/PeriodSelector'
+import LoadError from './LoadError'
 import SummaryCards from './SummaryCards'
 import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
 import { CHART_METRICS, type ChartMetric } from './metrics'
@@ -51,6 +52,7 @@ export default function Dashboard() {
 
         <Box sx={{ mt: 3 }}>
           <ChartFilters />
+          <LoadError />
           <SummaryCards />
           <AnalyticsChart />
         </Box>

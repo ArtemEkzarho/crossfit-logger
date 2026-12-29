@@ -13,3 +13,13 @@ export const metricAtom = atom(
   (get) => resolveMetric(get(metricChoiceAtom), get(selectedExerciseAtom)),
   (_get, set, metric: ChartMetric) => set(metricChoiceAtom, metric)
 )
+
+/** Users picked in the legend. Kept between exercises to compare with the same person. */
+export const highlightedUsersAtom = atom<readonly string[]>([])
+export const toggleHighlightedUserAtom = atom(null, (get, set, userId: string) => {
+  const current = get(highlightedUsersAtom)
+  set(
+    highlightedUsersAtom,
+    current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId]
+  )
+})

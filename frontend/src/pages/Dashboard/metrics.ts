@@ -1,4 +1,4 @@
-import type { ExerciseName, WeightEntry } from '../../types/exercise'
+import type { Exercise, ExerciseName, WeightEntry } from '../../types/exercise'
 import { getExerciseMetric } from '../../types/exercise'
 
 export const CHART_METRICS = ['e1rm', 'max', 'volume', 'progress'] as const
@@ -56,6 +56,18 @@ export function getEntryVolume(entry: WeightEntry, exercise: ExerciseName): numb
   return entry.weight == null ? null : entry.weight * reps
 }
 
+/** Volume of each week with training, by its Monday */
+export function getWeeklyVolume({ name, weightHistory }: Exercise): Map<number, number> {
+  const weeks = new Map<number, number>()
+  for (const entry of weightHistory) {
+    const volume = getEntryVolume(entry, name)
+    if (volume == null) continue
+    const week = weekStartOf(dayOf(entry))
+    weeks.set(week, (weeks.get(week) ?? 0) + volume)
+  }
+  return weeks
+}
+
 // Entry dates are calendar days stored as UTC midnight, so all date maths is done in UTC
 
 export function dayOf(entry: WeightEntry): number {
@@ -108,4 +120,15 @@ export function getRecord(
     if (!record || point.value > record.point.value) record = { day, point }
   }
   return record
+}
+
+/**
+ * Best result of the first and of the last third of the given training days, so that one easy day
+ * at either end doesn't decide the outcome. Null without days; a single day is both.
+ */
+export function getFirstAndLastBest(dailyBest: [day: number, point: Point][]) {
+  const third = Math.max(1, Math.round(dailyBest.length / 3))
+  const first = getRecord(dailyBest.slice(0, third))
+  const last = getRecord(dailyBest.slice(-third))
+  return first && last && { first, last }
 }
