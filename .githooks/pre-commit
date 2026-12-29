@@ -1,22 +1,23 @@
 #!/bin/sh
-# Lints the frontend and checks the formatting of the staged frontend files.
-# Enabled by the "prepare" script in frontend/package.json, which runs on
-# `pnpm install`.
-cd "$(git rev-parse --show-toplevel)" || exit 1
-
-git diff --cached --quiet -- frontend && exit 0
-
-cd frontend || exit 1
+# Lints the frontend and the backend, and checks the formatting of their staged
+# files. Only the part touched by the commit is checked. Enabled by the "prepare"
+# script in both package.json files, which runs on `pnpm install`.
+root=$(git rev-parse --show-toplevel) || exit 1
 status=0
 
-pnpm lint || status=1
+for part in frontend backend; do
+  cd "$root" || exit 1
+  git diff --cached --quiet -- "$part" && continue
+  cd "$part" || exit 1
 
-# Only staged files: some older files are not formatted yet.
-git diff --cached --name-only --relative --diff-filter=ACMR -z -- \
-  '*.ts' '*.tsx' '*.js' '*.json' '*.css' '*.html' |
-  xargs -0 -r pnpm exec prettier --check || {
-  echo 'Fix with: cd frontend && pnpm exec prettier --write <file>, then git add it again.'
-  status=1
-}
+  pnpm lint || status=1
+
+  git diff --cached --name-only --relative --diff-filter=ACMR -z -- \
+    '*.ts' '*.tsx' '*.mts' '*.js' '*.mjs' '*.json' '*.css' '*.html' |
+    xargs -0 -r pnpm exec prettier --check || {
+    echo "Fix with: cd $part && pnpm exec prettier --write <file>, then git add it again."
+    status=1
+  }
+done
 
 exit $status

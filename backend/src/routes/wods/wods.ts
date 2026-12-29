@@ -1,17 +1,16 @@
-import { getAuth } from '@clerk/express'
-import { Response } from 'express'
+import { Request, Response } from 'express'
 import { Types } from 'mongoose'
+import { getUserId } from '../../middleware/requireUser'
 import Wod from '../../models/Wod'
 import { getUserNames } from '../../services/userNames'
 
-export async function listWods(_req: unknown, res: Response) {
+export async function listWods(_req: Request, res: Response) {
   const wods = await Wod.find({}).sort({ date: -1 }).limit(200)
   res.json(wods)
 }
 
-export async function createWod(req: any, res: Response) {
-  const { userId } = getAuth(req)
-  if (!userId) return res.status(401).json({ error: 'Unauthorized' })
+export async function createWod(req: Request, res: Response) {
+  const userId = getUserId(req)
 
   // Pick fields explicitly so the client cannot set the author, the results or the id
   const { date, type, name, movements, notes } = req.body
@@ -19,16 +18,15 @@ export async function createWod(req: any, res: Response) {
   res.status(201).json(wod)
 }
 
-export async function deleteWod(req: any, res: Response) {
-  const { userId } = getAuth(req)
+export async function deleteWod(req: Request<{ id: string }>, res: Response) {
+  const userId = getUserId(req)
   const wod = await Wod.findOneAndDelete({ _id: req.params.id, createdBy: userId })
   if (!wod) return res.status(404).json({ error: 'WOD not found or not authorized' })
   res.json({ message: 'WOD deleted' })
 }
 
-export async function addResult(req: any, res: Response) {
-  const { userId } = getAuth(req)
-  if (!userId) return res.status(401).json({ error: 'Unauthorized' })
+export async function addResult(req: Request<{ id: string }>, res: Response) {
+  const userId = getUserId(req)
   const userName = (await getUserNames([userId])).get(userId)
 
   // Pick fields explicitly so the client cannot log a result as another user
@@ -45,8 +43,8 @@ export async function addResult(req: any, res: Response) {
   res.status(201).json(wod)
 }
 
-export async function deleteResult(req: any, res: Response) {
-  const { userId } = getAuth(req)
+export async function deleteResult(req: Request<{ id: string; resultId: string }>, res: Response) {
+  const userId = getUserId(req)
   const { id, resultId } = req.params
 
   // $elemMatch: the id and the user must match the same result, not two different ones

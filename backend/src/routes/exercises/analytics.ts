@@ -1,12 +1,12 @@
-import { Response } from 'express'
-import Exercise, { EXERCISE_NAMES } from '../../models/Exercise'
+import { Request, Response } from 'express'
+import Exercise, { isExerciseName } from '../../models/Exercise'
 import { getUserNames } from '../../services/userNames'
 
 // Returns every user's full history for one exercise. The client slices it by period and
 // derives the metrics, because all-time PRs need entries from outside the selected period.
-export async function getAnalyticsByName(req: any, res: Response) {
+export async function getAnalyticsByName(req: Request<{ name: string }>, res: Response) {
   const { name } = req.params
-  if (!EXERCISE_NAMES.includes(name)) {
+  if (!isExerciseName(name)) {
     return res.status(400).json({ error: 'Unknown exercise' })
   }
 

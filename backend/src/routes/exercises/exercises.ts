@@ -1,16 +1,17 @@
-import { getAuth } from '@clerk/express'
-import { Response } from 'express'
-import Exercise from '../../models/Exercise'
+import { Request, Response } from 'express'
+import { getUserId } from '../../middleware/requireUser'
+import Exercise, { type ExerciseName } from '../../models/Exercise'
 
-export async function listExercises(req: any, res: Response) {
-  const { userId } = getAuth(req)
+export async function listExercises(req: Request, res: Response) {
+  const userId = getUserId(req)
   const exercises = await Exercise.find({ userId }).sort({ updatedAt: -1 })
   res.json(exercises)
 }
 
-export async function getExercise(req: any, res: Response) {
-  const { userId } = getAuth(req)
-  const exercise = await Exercise.findOne({ userId, name: req.params.name })
+export async function getExercise(req: Request<{ name: string }>, res: Response) {
+  const userId = getUserId(req)
+  const name = req.params.name as ExerciseName
+  const exercise = await Exercise.findOne({ userId, name })
 
   if (!exercise) {
     return res.status(404).json({ error: 'Exercise not found' })
@@ -19,8 +20,8 @@ export async function getExercise(req: any, res: Response) {
   res.json(exercise)
 }
 
-export async function logWeight(req: any, res: Response) {
-  const { userId } = getAuth(req)
+export async function logWeight(req: Request, res: Response) {
+  const userId = getUserId(req)
   const { name, weight, reps, sets, notes, date } = req.body
 
   const entry = { weight, reps, sets, notes, date }
@@ -34,9 +35,10 @@ export async function logWeight(req: any, res: Response) {
   res.status(201).json(exercise)
 }
 
-export async function deleteExercise(req: any, res: Response) {
-  const { userId } = getAuth(req)
-  const exercise = await Exercise.findOneAndDelete({ userId, name: req.params.name })
+export async function deleteExercise(req: Request<{ name: string }>, res: Response) {
+  const userId = getUserId(req)
+  const name = req.params.name as ExerciseName
+  const exercise = await Exercise.findOneAndDelete({ userId, name })
 
   if (!exercise) {
     return res.status(404).json({ error: 'Exercise not found' })

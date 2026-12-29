@@ -11,17 +11,20 @@ export class HttpError extends Error {
   }
 }
 
-function toHttpError(err: any): HttpError | null {
+function toHttpError(err: unknown): HttpError | null {
   if (err instanceof HttpError) return err
   if (err instanceof MongooseError.CastError) return new HttpError(400, `Invalid ${err.path}`)
   if (err instanceof MongooseError.ValidationError) {
     const messages = Object.values(err.errors).map(({ message }) => message)
     return new HttpError(400, messages.join('; '))
   }
+
+  const { type, status, message } = (err ?? {}) as Partial<Error & { type: string; status: number }>
   // Thrown by express.json()
-  if (err?.type === 'entity.parse.failed') return new HttpError(400, 'Invalid JSON')
+  if (type === 'entity.parse.failed') return new HttpError(400, 'Invalid JSON')
   // Other client errors of Express, such as a too large body or a malformed URL
-  if (err?.status >= 400 && err.status < 500) return new HttpError(err.status, err.message)
+  if (status && status >= 400 && status < 500)
+    return new HttpError(status, message ?? 'Bad request')
   return null
 }
 

@@ -39,7 +39,7 @@ describe('unexpected errors', () => {
     ['post', `/api/wods/${id}/results`, { rxd: true }],
     ['delete', `/api/wods/${id}/results/${id}`, undefined],
   ] as const)('%s %s returns 500 without internal details', async (method, path, body) => {
-    for (const model of [Exercise, Wod] as mongoose.Model<any>[]) {
+    for (const model of [Exercise, Wod] as unknown as (typeof Exercise)[]) {
       vi.spyOn(model, 'find').mockImplementation(fail)
       vi.spyOn(model, 'findOne').mockImplementation(fail)
       vi.spyOn(model, 'create').mockImplementation(fail)

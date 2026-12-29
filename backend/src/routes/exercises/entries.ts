@@ -1,14 +1,17 @@
-import { getAuth } from '@clerk/express'
-import { Response } from 'express'
+import { Request, Response } from 'express'
 import { Types } from 'mongoose'
-import Exercise, { getExerciseMetric } from '../../models/Exercise'
+import { getUserId } from '../../middleware/requireUser'
+import Exercise, { type ExerciseName, getExerciseMetric } from '../../models/Exercise'
 
-export async function updateEntry(req: any, res: Response) {
-  const { userId } = getAuth(req)
+type EntryRequest = Request<{ name: string; entryId: string }>
+
+export async function updateEntry(req: EntryRequest, res: Response) {
+  const userId = getUserId(req)
+  const name = req.params.name as ExerciseName
   const entryId = new Types.ObjectId(req.params.entryId)
 
-  if (req.body.reps === null && getExerciseMetric(req.params.name) === 'reps') {
-    return res.status(400).json({ error: `reps: Required for ${req.params.name}` })
+  if (req.body.reps === null && getExerciseMetric(name) === 'reps') {
+    return res.status(400).json({ error: `reps: Required for ${name}` })
   }
 
   const set: Record<string, unknown> = {}
@@ -19,7 +22,7 @@ export async function updateEntry(req: any, res: Response) {
   }
 
   const exercise = await Exercise.findOneAndUpdate(
-    { userId, name: req.params.name, 'weightHistory._id': entryId },
+    { userId, name, 'weightHistory._id': entryId },
     { $set: set, $unset: unset },
     { returnDocument: 'after' }
   )
@@ -31,12 +34,13 @@ export async function updateEntry(req: any, res: Response) {
   res.json(exercise)
 }
 
-export async function deleteEntry(req: any, res: Response) {
-  const { userId } = getAuth(req)
+export async function deleteEntry(req: EntryRequest, res: Response) {
+  const userId = getUserId(req)
+  const name = req.params.name as ExerciseName
   const entryId = new Types.ObjectId(req.params.entryId)
 
   const exercise = await Exercise.findOneAndUpdate(
-    { userId, name: req.params.name, 'weightHistory._id': entryId },
+    { userId, name, 'weightHistory._id': entryId },
     { $pull: { weightHistory: { _id: entryId } } },
     { returnDocument: 'after' }
   )

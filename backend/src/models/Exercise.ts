@@ -39,6 +39,10 @@ const REPS_EXERCISES = [
 export const EXERCISE_NAMES = [...WEIGHT_EXERCISES, ...REPS_EXERCISES] as const
 export type ExerciseName = (typeof EXERCISE_NAMES)[number]
 
+export function isExerciseName(name: string): name is ExerciseName {
+  return (EXERCISE_NAMES as readonly string[]).includes(name)
+}
+
 export function getExerciseMetric(name: ExerciseName): 'weight' | 'reps' {
   return (REPS_EXERCISES as readonly string[]).includes(name) ? 'reps' : 'weight'
 }
