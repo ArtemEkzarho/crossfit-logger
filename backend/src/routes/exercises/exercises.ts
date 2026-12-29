@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { getAuth } from '@clerk/express';
-import Exercise from '../../models/Exercise';
+import Exercise, { EXERCISE_NAMES } from '../../models/Exercise';
 
 export async function listExercises(req: any, res: Response) {
   try {
@@ -31,6 +31,11 @@ export async function logWeight(req: any, res: Response) {
   try {
     const { userId } = getAuth(req);
     const { name, weight, reps, sets, notes, date } = req.body;
+
+    // Mongoose does not validate the upsert filter, so the schema enum never sees the name
+    if (!EXERCISE_NAMES.includes(name)) {
+      return res.status(400).json({ error: `${name} is not a valid exercise` });
+    }
 
     const entry = { weight, reps, sets, notes, date: date ? new Date(date) : new Date() };
 
