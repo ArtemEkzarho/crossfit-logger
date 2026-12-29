@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dayOf, getToday, weekStartOf } from '../pages/Dashboard/metrics'
-import { emptyForm } from '../pages/Exercises/ExerciseFormDialog'
-import { emptyWodForm } from '../pages/Wods/WodFormDialog'
+import { emptyForm } from '../pages/Exercises/exerciseForm'
+import { emptyWodForm } from '../pages/Wods/wodForm'
 import { formatCalendarDate, todayISO } from './dates'
 
 const setClock = (timeZone: string, now: string) => {

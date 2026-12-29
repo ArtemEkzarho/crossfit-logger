@@ -6,11 +6,11 @@ import { useSearchParams } from 'react-router-dom'
 import { EXERCISE_NAMES, type ExerciseName } from '../../types/exercise'
 import AnalyticsChart from './AnalyticsChart'
 import ChartFilters from './ChartFilters'
-import { PERIOD_OPTIONS, type Period } from './ChartFilters/PeriodSelector'
 import LoadError from './LoadError'
 import SummaryCards from './SummaryCards'
 import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
 import { CHART_METRICS, type ChartMetric } from './metrics'
+import { PERIOD_OPTIONS, type Period } from './periods'
 
 const EXERCISE_NAME_SET: ReadonlySet<string> = new Set(EXERCISE_NAMES)
 const PERIOD_SET: ReadonlySet<number> = new Set(PERIOD_OPTIONS)

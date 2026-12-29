@@ -17,8 +17,9 @@ import { useAppNavigation } from '../../hooks/useAppNavigation'
 import type { Exercise, ExerciseName } from '../../types/exercise'
 import { getExerciseMetric } from '../../types/exercise'
 import DeleteConfirmDialog from './DeleteConfirmDialog'
-import ExerciseFormDialog, { emptyForm, type ExerciseFormData } from './ExerciseFormDialog'
+import ExerciseFormDialog from './ExerciseFormDialog'
 import ExercisesTable from './ExercisesTable'
+import { emptyForm, type ExerciseFormData } from './exerciseForm'
 
 export default function Exercises() {
   const { goTo, localePath } = useAppNavigation()

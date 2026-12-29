@@ -21,8 +21,10 @@ import {
 import type { AddWodResultData, CreateWodData, Wod } from '../../types/wod'
 import DeleteWodDialog from './DeleteWodDialog'
 import WodCard from './WodCard'
-import WodFormDialog, { emptyWodForm, type WodFormData } from './WodFormDialog'
-import WodResultDialog, { emptyResultForm, type ResultFormData } from './WodResultDialog'
+import WodFormDialog from './WodFormDialog'
+import WodResultDialog from './WodResultDialog'
+import { emptyWodForm, type WodFormData } from './wodForm'
+import { emptyResultForm, type ResultFormData } from './wodResultForm'
 
 export default function Wods() {
   const { t } = useTranslation()
