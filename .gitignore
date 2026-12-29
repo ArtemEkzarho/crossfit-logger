@@ -1,2 +1,7 @@
 node_modules
 **/*.local
+.claude
+.scratch
+docs
+CLAUDE.md
+skills-lock.json
