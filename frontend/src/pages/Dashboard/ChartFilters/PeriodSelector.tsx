@@ -3,9 +3,7 @@ import { useAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { periodAtom } from '../atoms'
-
-export const PERIOD_OPTIONS = [7, 14, 30, 90, 180, 365] as const
-export type Period = (typeof PERIOD_OPTIONS)[number]
+import { PERIOD_OPTIONS, type Period } from '../periods'
 
 export default function PeriodSelector() {
   const { t } = useTranslation()

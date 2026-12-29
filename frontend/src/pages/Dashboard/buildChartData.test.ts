@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise } from '../../types/exercise'
 import { type ChartData, buildChartData } from './buildChartData'
+import { buildSummary } from './buildSummary'
 import type { ChartMetric } from './metrics'
 import { day, entry, exercise } from './testData'
 
 // A Friday
 const TODAY = day('2026-01-30')
 
-const build = (exercises: Exercise[], metric: ChartMetric, period = 30) =>
-  buildChartData(exercises, metric, period, TODAY)
+const build = (
+  exercises: Exercise[],
+  metric: ChartMetric,
+  { period = 30, ...viewer }: { period?: number; ownUserId?: string; highlighted?: string[] } = {}
+) => buildChartData(exercises, metric, period, TODAY, viewer)
 
 /** Rows as [date, { user: value }] */
 const values = ({ rows }: ChartData) =>
@@ -106,6 +110,26 @@ describe('colors', () => {
   })
 })
 
+describe('own color', () => {
+  const users = Array.from({ length: 20 }, (_, i) => ({
+    ...exercise(`user-${i}`, [entry('2026-01-10', { weight: 80 })]),
+    createdAt: new Date(day('2025-01-01') + i * 86_400_000).toISOString(),
+  }))
+  const looks = (ownUserId: string) =>
+    build(users, 'max', { ownUserId }).series.map(({ color, marker }) => ({ color, marker }))
+
+  it('is the same whoever started the exercise first, and nobody else gets it', () => {
+    const [own, ...others] = looks('user-0')
+
+    expect(looks('user-15')[0]).toEqual(own)
+    expect(others.map(({ color }) => color)).not.toContain(own.color)
+  })
+
+  it('leaves 20 users distinguishable by color and marker', () => {
+    expect(new Set(looks('user-0').map((look) => JSON.stringify(look))).size).toBe(20)
+  })
+})
+
 describe('users without results in the period', () => {
   const inactive = exercise('bob', [
     entry('2025-05-01', { weight: 120 }),
@@ -129,8 +153,69 @@ describe('users without results in the period', () => {
   })
 })
 
+describe('emphasis', () => {
+  const users = ['alice', 'bob', 'carol'].map((user) =>
+    exercise(user, [entry('2026-01-10', { weight: 80, reps: 5 })])
+  )
+  const emphasis = (viewer: { ownUserId?: string; highlighted?: string[] }, metric = 'max') =>
+    build(users, metric as ChartMetric, viewer).series.map((s) => [s.userId, s.emphasis])
+
+  it.each(['max', 'volume'])('puts the viewer first and mutes the others for %s', (metric) => {
+    expect(emphasis({ ownUserId: 'bob' }, metric)).toEqual([
+      ['bob', 'own'],
+      ['alice', 'muted'],
+      ['carol', 'muted'],
+    ])
+  })
+
+  it('shows a highlighted user along with the viewer', () => {
+    expect(emphasis({ ownUserId: 'bob', highlighted: ['carol'] })).toEqual([
+      ['bob', 'own'],
+      ['alice', 'muted'],
+      ['carol', 'highlighted'],
+    ])
+  })
+
+  it('mutes nobody while there is no one to emphasise', () => {
+    const normal = users.map(({ userId }) => [userId, 'normal'])
+
+    expect(emphasis({ ownUserId: 'dave' })).toEqual(normal)
+    // Highlighted earlier, for another exercise
+    expect(emphasis({ ownUserId: 'dave', highlighted: ['erin'] })).toEqual(normal)
+  })
+})
+
+describe('own record', () => {
+  const own = exercise('alice', [
+    entry('2025-05-01', { weight: 120 }),
+    entry('2026-01-10', { weight: 80 }),
+  ])
+  const bob = exercise('bob', [entry('2025-05-01', { weight: 200 })])
+
+  it.each(['max', 'e1rm'] as const)('is always given for %s', (metric) => {
+    const data = build([own, bob], metric, { ownUserId: 'alice' })
+
+    expect(data.ownRecord).toMatchObject({ day: day('2025-05-01'), point: { value: 120 } })
+  })
+
+  it('is given without results in the period and is not listed with inactive users', () => {
+    const data = build([own, bob], 'max', { ownUserId: 'bob' })
+
+    expect(data.ownRecord?.point.value).toBe(200)
+    expect(data.records).toEqual([])
+  })
+
+  it.each(['progress', 'volume'] as const)('is not given for %s', (metric) => {
+    expect(build([own], metric, { ownUserId: 'alice' }).ownRecord).toBeNull()
+  })
+
+  it('is not given to someone who has never done the exercise', () => {
+    expect(build([own], 'max', { ownUserId: 'carol' }).ownRecord).toBeNull()
+  })
+})
+
 describe('progress', () => {
-  it('is the change in percent since the first day of the period', () => {
+  it('is the change in percent since the first training day with up to four days', () => {
     const data = build(
       [
         exercise('alice', [
@@ -152,6 +237,23 @@ describe('progress', () => {
   })
 })
 
+describe('progress over many training days', () => {
+  it('starts from the best result of the first third, like the change in the summary', () => {
+    const weights = [60, 100, 90, 150, 70, 80, 105, 120, 75]
+    const alice = exercise(
+      'alice',
+      weights.map((weight, i) => entry(`2026-01-${10 + i}`, { weight }))
+    )
+
+    const progress = build([alice], 'progress').rows.map((row) => row.points.alice?.value)
+
+    expect(progress[0]).toBeCloseTo(-40)
+    expect(progress[1]).toBe(0)
+    expect(progress[7]).toBeCloseTo(20)
+    expect(progress[7]).toBeCloseTo(buildSummary(alice, 'e1rm', 30, TODAY)!.change!.percent)
+  })
+})
+
 describe('weekly volume', () => {
   it('sums each week from Monday and keeps weeks without training as gaps', () => {
     const data = build(
@@ -163,7 +265,7 @@ describe('weekly volume', () => {
         ]),
       ],
       'volume',
-      14
+      { period: 14 }
     )
 
     expect(values(data)).toEqual([
@@ -183,7 +285,7 @@ describe('weekly volume', () => {
         ]),
       ],
       'volume',
-      14
+      { period: 14 }
     )
 
     expect(data.domain[0]).toBe(day('2026-01-12'))
@@ -208,7 +310,7 @@ describe('axis', () => {
   })
 
   it.each([7, 14, 30, 90, 180, 365])('has a few even ticks ending today for %i days', (period) => {
-    const { ticks, domain } = build([], 'max', period)
+    const { ticks, domain } = build([], 'max', { period })
     const steps = new Set(ticks.slice(1).map((tick, i) => tick - ticks[i]))
 
     expect(ticks[ticks.length - 1]).toBe(TODAY)

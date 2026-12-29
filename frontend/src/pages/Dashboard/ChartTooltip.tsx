@@ -1,6 +1,7 @@
-import { Box, Paper, Typography } from '@mui/material'
+import { Paper, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { ExerciseMetric } from '../../types/exercise'
+import UserMarker from './UserMarker'
 import type { ChartRow, ChartSeries } from './buildChartData'
 import { addDays, type ChartMetric, type Point } from './metrics'
 import { useFormatters } from './useFormatters'
@@ -36,21 +37,16 @@ export default function ChartTooltip({ active, row, series, metric, unit }: Char
           ? `${formatShortDate(row.day)} – ${formatDate(addDays(row.day, 6))}`
           : formatDate(row.day)}
       </Typography>
-      {users.map(({ userId, name, color }) => (
-        <Typography key={userId} variant="body2">
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-block',
-              width: 10,
-              height: 10,
-              mr: 1,
-              borderRadius: '50%',
-              bgcolor: color,
-            }}
-          />
-          {name}: {describe(row.points[userId]!)}
-        </Typography>
+      {users.map(({ userId, name, color, marker, emphasis }) => (
+        <Stack key={userId} direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+          <UserMarker marker={marker} color={color} />
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: emphasis === 'own' || emphasis === 'highlighted' ? 700 : 400 }}
+          >
+            {name}: {describe(row.points[userId]!)}
+          </Typography>
+        </Stack>
       ))}
     </Paper>
   )

@@ -21,23 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { EXERCISE_NAMES } from '../../types/exercise'
 import type { WodMovement, WodType } from '../../types/wod'
 import { WOD_TYPES } from '../../types/wod'
-import { todayISO } from '../../utils/dates'
-
-export interface WodFormData {
-  date: string
-  type: WodType
-  name: string
-  movements: WodMovement[]
-  notes: string
-}
-
-export const emptyWodForm = (): WodFormData => ({
-  date: todayISO(),
-  type: 'forTime',
-  name: '',
-  movements: [{ name: '', reps: undefined, weight: undefined, sets: undefined }],
-  notes: '',
-})
+import type { WodFormData } from './wodForm'
 
 interface WodFormDialogProps {
   open: boolean

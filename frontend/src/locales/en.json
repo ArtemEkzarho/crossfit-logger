@@ -55,7 +55,14 @@
       "changeEmpty": "Needs at least 2 training days",
       "sessions": "Training days",
       "sessionsHint": "in the selected period",
-      "daysSincePr": "Days since PR"
+      "daysSincePr": "Days since PR",
+      "neverLogged": "You haven't logged this exercise yet",
+      "thisWeek": "This week",
+      "thisWeekHint": "still in progress",
+      "averageWeek": "Average week",
+      "averageWeekHint": "full weeks in the selected period",
+      "averageWeekEmpty": "No full weeks yet",
+      "biggestWeek": "Biggest week"
     },
     "tooltip": {
       "e1rm": "1RM ≈ {{value}}",
@@ -66,10 +73,10 @@
       "max": "Each point is the best result of a training day.",
       "volumeWeight": "Volume = weight × reps × sets, per week. Entries without reps are not counted; missing sets count as 1.",
       "volumeReps": "Volume = reps × sets, per week. Missing sets count as 1.",
-      "progressE1rm": "Change in estimated 1RM relative to the first result in the period.",
-      "progressReps": "Change in max reps relative to the first result in the period."
+      "progressE1rm": "Change in estimated 1RM relative to the best result of the first third of training days in the period.",
+      "progressReps": "Change in max reps relative to the best result of the first third of training days in the period."
     },
-    "records": "No entries in this period, all-time PR (dashed line):",
+    "records": "No entries in this period, all-time PR:",
     "noData": "No data available",
     "error": "Failed to load analytics: {{message}}",
     "period": {
@@ -80,7 +87,14 @@
       "90": "90 days",
       "180": "180 days",
       "365": "1 year"
-    }
+    },
+    "legend": {
+      "own": "{{name}} (you)",
+      "hint": "Select a name to compare with that athlete"
+    },
+    "ownRecord": "Your PR: {{value}}",
+    "retry": "Try again",
+    "offline": "No internet connection. The data will load as soon as it's back."
   },
   "exercises": {
     "title": "Exercises",
@@ -220,7 +234,7 @@
   "timer": {
     "title": "Timer",
     "config": {
-      "forTimeHint": "Press Start and stop when you finish.",
+      "forTimeHint": "Press Start, then Finish when you are done.",
       "work": "Work (sec)",
       "workHelper": "5 – 300 s",
       "rest": "Rest (sec)",
@@ -228,7 +242,11 @@
       "rounds": "Rounds",
       "roundsHelper": "1 – 50",
       "duration": "Duration (min)",
-      "durationHelper": "1 – 120 min"
+      "durationHelper": "1 – 120 min",
+      "decrease": "Decrease: {{label}}",
+      "increase": "Increase: {{label}}",
+      "minutesSummary": "{{minutes}} min",
+      "tabataSummary": "{{work}} / {{rest}} s × {{rounds}}"
     },
     "display": {
       "getReady": "Get ready!",
@@ -244,7 +262,8 @@
       "cancel": "Cancel",
       "resume": "Resume",
       "start": "Start",
-      "new": "New"
+      "new": "New",
+      "finish": "Finish"
     }
   }
 }

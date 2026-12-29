@@ -1,48 +1,20 @@
-import { Box, Stack, TextField, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useAtom, useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
+import NumberField from './NumberField'
+import {
+  DURATION_RANGE,
+  TABATA_REST_RANGE,
+  TABATA_ROUNDS_RANGE,
+  TABATA_WORK_RANGE,
+} from './settings'
 import {
   durationMinAtom,
-  isActiveAtom,
   modeAtom,
   tabataRestAtom,
   tabataRoundsAtom,
   tabataWorkAtom,
 } from './timerAtoms'
-
-function ConfigField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  helperText,
-}: {
-  label: string
-  value: number
-  onChange: (v: number) => void
-  min: number
-  max: number
-  helperText: string
-}) {
-  const disabled = useAtomValue(isActiveAtom)
-  return (
-    <TextField
-      label={label}
-      type="number"
-      value={value}
-      onChange={(e) => {
-        const v = Number(e.target.value)
-        if (v >= min && v <= max) onChange(v)
-      }}
-      disabled={disabled}
-      size="small"
-      slotProps={{ htmlInput: { min, max } }}
-      helperText={helperText}
-      sx={{ width: 150 }}
-    />
-  )
-}
 
 export default function TimerConfig() {
   const mode = useAtomValue(modeAtom)
@@ -52,46 +24,53 @@ export default function TimerConfig() {
   const [tabataRounds, setTabataRounds] = useAtom(tabataRoundsAtom)
   const { t } = useTranslation()
 
+  if (mode === 'ForTime') {
+    return (
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        {t('timer.config.forTimeHint')}
+      </Typography>
+    )
+  }
+
   return (
-    <Box sx={{ mb: 2 }}>
-      {mode === 'ForTime' ? (
-        <Typography variant="body2" color="text.secondary">
-          {t('timer.config.forTimeHint')}
-        </Typography>
-      ) : mode === 'Tabata' ? (
-        <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
-          <ConfigField
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(136px, 1fr))',
+        gap: 2,
+        mb: 2,
+      }}
+    >
+      {mode === 'Tabata' ? (
+        <>
+          <NumberField
             label={t('timer.config.work')}
             value={tabataWork}
             onChange={setTabataWork}
-            min={5}
-            max={300}
+            {...TABATA_WORK_RANGE}
             helperText={t('timer.config.workHelper')}
           />
-          <ConfigField
+          <NumberField
             label={t('timer.config.rest')}
             value={tabataRest}
             onChange={setTabataRest}
-            min={1}
-            max={300}
+            {...TABATA_REST_RANGE}
             helperText={t('timer.config.restHelper')}
           />
-          <ConfigField
+          <NumberField
             label={t('timer.config.rounds')}
             value={tabataRounds}
             onChange={setTabataRounds}
-            min={1}
-            max={50}
+            {...TABATA_ROUNDS_RANGE}
             helperText={t('timer.config.roundsHelper')}
           />
-        </Stack>
+        </>
       ) : (
-        <ConfigField
+        <NumberField
           label={t('timer.config.duration')}
           value={durationMin}
           onChange={setDurationMin}
-          min={1}
-          max={120}
+          {...DURATION_RANGE}
           helperText={t('timer.config.durationHelper')}
         />
       )}

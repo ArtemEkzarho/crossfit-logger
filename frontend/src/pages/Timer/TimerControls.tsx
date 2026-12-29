@@ -1,55 +1,83 @@
-import { PauseCircle, PlayCircle, RestartAlt } from '@mui/icons-material'
+import { CheckCircle, Close, PauseCircle, PlayCircle, RestartAlt } from '@mui/icons-material'
 import { Button, Stack } from '@mui/material'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
-import { pauseAtom, resetAtom, startAtom, statusAtom } from './timerAtoms'
+import {
+  cancelAtom,
+  finishAtom,
+  modeAtom,
+  pauseAtom,
+  resetAtom,
+  startAtom,
+  statusAtom,
+} from './timerAtoms'
+import { unlockAudio } from './timerAudio'
+
+// Easy to hit in the middle of a workout
+const buttonSx = { flex: 1, minHeight: 56, touchAction: 'manipulation' }
 
 export default function TimerControls() {
   const status = useAtomValue(statusAtom)
+  const mode = useAtomValue(modeAtom)
   const start = useSetAtom(startAtom)
   const pause = useSetAtom(pauseAtom)
+  const finish = useSetAtom(finishAtom)
+  const cancel = useSetAtom(cancelAtom)
   const reset = useSetAtom(resetAtom)
   const { t } = useTranslation()
 
-  return (
-    <Stack direction="row" spacing={2} sx={{ justifyContent: 'center' }}>
-      <Button
-        variant="outlined"
-        size="large"
-        startIcon={<RestartAlt />}
-        onClick={reset}
-        disabled={status === 'idle'}
-      >
-        {t('timer.controls.reset')}
-      </Button>
+  const handleStart = () => {
+    unlockAudio()
+    start()
+  }
 
-      {status === 'running' ? (
-        <Button variant="contained" size="large" startIcon={<PauseCircle />} onClick={pause}>
+  return (
+    <Stack direction="row" spacing={2} sx={{ maxWidth: 400, mx: 'auto' }}>
+      {status === 'running' && (
+        <Button
+          variant={mode === 'ForTime' ? 'outlined' : 'contained'}
+          startIcon={<PauseCircle />}
+          onClick={pause}
+          sx={buttonSx}
+        >
           {t('timer.controls.pause')}
         </Button>
-      ) : status === 'countdown' ? (
+      )}
+      {status === 'running' && mode === 'ForTime' && (
         <Button
           variant="contained"
-          size="large"
+          color="success"
+          startIcon={<CheckCircle />}
+          onClick={finish}
+          sx={buttonSx}
+        >
+          {t('timer.controls.finish')}
+        </Button>
+      )}
+      {status === 'countdown' && (
+        <Button
+          variant="contained"
           color="warning"
-          startIcon={<RestartAlt />}
-          onClick={reset}
+          startIcon={<Close />}
+          onClick={cancel}
+          sx={buttonSx}
         >
           {t('timer.controls.cancel')}
         </Button>
-      ) : (
-        <Button
-          variant="contained"
-          size="large"
-          color={status === 'done' ? 'error' : 'primary'}
-          startIcon={<PlayCircle />}
-          onClick={status === 'done' ? reset : start}
-        >
-          {status === 'paused'
-            ? t('timer.controls.resume')
-            : status === 'done'
-              ? t('timer.controls.new')
-              : t('timer.controls.start')}
+      )}
+      {status === 'paused' && (
+        <Button variant="outlined" startIcon={<RestartAlt />} onClick={reset} sx={buttonSx}>
+          {t('timer.controls.reset')}
+        </Button>
+      )}
+      {(status === 'idle' || status === 'paused') && (
+        <Button variant="contained" startIcon={<PlayCircle />} onClick={handleStart} sx={buttonSx}>
+          {t(status === 'paused' ? 'timer.controls.resume' : 'timer.controls.start')}
+        </Button>
+      )}
+      {status === 'done' && (
+        <Button variant="contained" startIcon={<RestartAlt />} onClick={reset} sx={buttonSx}>
+          {t('timer.controls.new')}
         </Button>
       )}
     </Stack>

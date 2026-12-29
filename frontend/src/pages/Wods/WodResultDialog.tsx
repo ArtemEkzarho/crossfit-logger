@@ -11,26 +11,7 @@ import {
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { WodType } from '../../types/wod'
-
-export interface ResultFormData {
-  resultMinutes: string
-  resultSeconds: string
-  resultRounds: string
-  resultReps: string
-  resultTotalReps: string
-  notes: string
-  rxd: boolean
-}
-
-export const emptyResultForm = (): ResultFormData => ({
-  resultMinutes: '',
-  resultSeconds: '',
-  resultRounds: '',
-  resultReps: '',
-  resultTotalReps: '',
-  notes: '',
-  rxd: false,
-})
+import type { ResultFormData } from './wodResultForm'
 
 interface WodResultDialogProps {
   open: boolean

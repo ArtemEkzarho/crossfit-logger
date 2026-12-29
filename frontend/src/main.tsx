@@ -7,9 +7,9 @@ import App from './App.tsx'
 import './locales/i18n.ts'
 import { lightTheme } from './theme/lightTheme.ts'
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
-if (!PUBLISHABLE_KEY) {
+if (!publishableKey) {
   throw new Error('Missing Clerk Publishable Key')
 }
 
@@ -17,7 +17,7 @@ const queryClient = new QueryClient()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+    <ClerkProvider publishableKey={publishableKey} afterSignOutUrl="/">
       <QueryClientProvider client={queryClient}>
         <ThemeProvider theme={lightTheme}>
           <CssBaseline />

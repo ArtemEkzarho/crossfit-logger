@@ -56,58 +56,57 @@ export default function TimerDisplay() {
   const color = useAtomValue(timerColorAtom)
   const { t } = useTranslation()
 
+  const mode = useAtomValue(modeAtom)
+  const isIdle = status === 'idle'
+  const isCountdown = status === 'countdown'
+  const text = isCountdown ? String(preCountdown) : fmt(displaySec)
+
   return (
-    <Paper sx={{ p: 4, mb: 3, textAlign: 'center' }}>
-      {status === 'countdown' ? (
-        <>
-          <Typography
-            component="div"
-            sx={{
-              fontSize: { xs: '8rem', sm: '12rem' },
-              fontWeight: 700,
-              color: 'warning.main',
-              lineHeight: 1,
-              transition: 'color 0.2s',
-            }}
-          >
-            {preCountdown}
-          </Typography>
-          <Typography variant="h6" color="text.secondary" sx={{ mt: 2 }}>
-            {t('timer.display.getReady')}
-          </Typography>
-        </>
-      ) : (
-        <>
-          <Typography
-            component="div"
-            sx={{
-              fontSize: { xs: '5rem', sm: '8rem' },
-              fontWeight: 700,
-              fontVariantNumeric: 'tabular-nums',
-              letterSpacing: 4,
-              color,
-              lineHeight: 1,
-              transition: 'color 0.3s',
-            }}
-          >
-            {fmt(displaySec)}
-          </Typography>
-          <Box
-            sx={{
-              mt: 2,
-              minHeight: 40,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            {status === 'done' ? (
-              <Chip label={t('timer.display.done')} color="error" size="medium" />
-            ) : (
-              <SubLabel />
-            )}
-          </Box>
-        </>
+    <Paper
+      sx={{
+        p: { xs: 2, sm: 4 },
+        mb: { xs: 2, sm: 3 },
+        textAlign: 'center',
+        // Before the start the settings show the same, and the button must stay in view
+        '@media (max-height: 500px)': { p: 1.5, mb: 1.5, display: isIdle ? 'none' : 'block' },
+      }}
+    >
+      <Typography
+        component="div"
+        role="timer"
+        sx={{
+          // As big as fits, also with three digits of minutes and on a phone held sideways
+          fontSize: text.length > 5 ? 'min(21vw, 30vh, 8rem)' : 'min(25vw, 30vh, 9rem)',
+          fontWeight: 700,
+          fontVariantNumeric: 'tabular-nums',
+          whiteSpace: 'nowrap',
+          color: isCountdown ? 'warning.main' : color,
+          lineHeight: 1,
+          transition: 'color 0.3s',
+        }}
+      >
+        {text}
+      </Typography>
+      {(!isIdle || mode === 'EMOM') && (
+        <Box
+          sx={{
+            mt: { xs: 1, sm: 2 },
+            minHeight: 40,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          {isCountdown ? (
+            <Typography variant="h6" color="text.secondary">
+              {t('timer.display.getReady')}
+            </Typography>
+          ) : status === 'done' ? (
+            <Chip label={t('timer.display.done')} color="error" size="medium" />
+          ) : (
+            <SubLabel />
+          )}
+        </Box>
       )}
     </Paper>
   )

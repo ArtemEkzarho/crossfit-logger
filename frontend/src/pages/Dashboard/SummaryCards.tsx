@@ -1,16 +1,22 @@
 import { useAuth } from '@clerk/react'
-import { Box, Paper, Typography } from '@mui/material'
+import { Alert, Box, Paper, Typography } from '@mui/material'
 import { useAtomValue } from 'jotai'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExerciseAnalytics } from '../../api/hooks/useExercises'
 import { getExerciseMetric } from '../../types/exercise'
 import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
-import { buildSummary } from './buildSummary'
-import { getScore, getToday } from './metrics'
+import { buildSummary, buildVolumeSummary, type Summary, type VolumeSummary } from './buildSummary'
+import { addDays, getScore, getToday } from './metrics'
 import { useFormatters } from './useFormatters'
 
 const SCORE_LABELS = { e1rm: 'e1rm', weight: 'maxWeight', reps: 'maxReps' } as const
+
+interface Card {
+  label: string
+  value: string | number
+  hint?: string
+}
 
 export default function SummaryCards() {
   const { t } = useTranslation()
@@ -26,50 +32,92 @@ export default function SummaryCards() {
   const score = getScore(metric, selectedExercise)
   const today = getToday()
 
-  const summary = useMemo(() => {
-    const own = exercises?.find((e) => e.userId === userId)
-    return own ? buildSummary(own, score, period, today) : null
-  }, [exercises, userId, score, period, today])
+  const own = exercises?.find((e) => e.userId === userId)
+  const isVolume = metric === 'volume'
+  const summary = useMemo(
+    () => (own && !isVolume ? buildSummary(own, score, period, today) : null),
+    [own, isVolume, score, period, today]
+  )
+  const volumeSummary = useMemo(
+    () => (own && isVolume ? buildVolumeSummary(own, period, today) : null),
+    [own, isVolume, period, today]
+  )
 
-  if (!summary) return null
+  if (!exercises) return null
 
-  const { record, change } = summary
-  const recordEntry = record.point.entry
+  if (!own?.weightHistory.length) {
+    return (
+      <Alert severity="info" sx={{ mb: 3 }}>
+        {t('dashboard.summary.neverLogged')}
+      </Alert>
+    )
+  }
 
-  const cards = [
+  const getTrainingDaysCard = (trainingDays: number): Card => ({
+    label: t('dashboard.summary.sessions'),
+    value: trainingDays,
+    hint: t('dashboard.summary.sessionsHint'),
+  })
+
+  const getScoreCards = ({ record, change, trainingDays, daysSinceRecord }: Summary): Card[] => {
+    const recordEntry = record.point.entry
+    return [
+      {
+        label: t('dashboard.summary.pr'),
+        value: formatValue(record.point.value, unit),
+        hint: [
+          recordEntry && score === 'e1rm' && formatEntry(recordEntry, unit),
+          record.point.isRough && t('dashboard.tooltip.rough'),
+          formatDate(record.day),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      },
+      {
+        label: t('dashboard.summary.change'),
+        value: change ? formatChange(change.value, unit) : '—',
+        hint: change
+          ? `${formatPercent(change.percent)} · ${formatShortDate(change.from)} → ${formatShortDate(change.to)}`
+          : t('dashboard.summary.changeEmpty'),
+      },
+      getTrainingDaysCard(trainingDays),
+      { label: t('dashboard.summary.daysSincePr'), value: daysSinceRecord },
+    ]
+  }
+
+  const getVolumeCards = ({ thisWeek, average, biggest, trainingDays }: VolumeSummary): Card[] => [
     {
-      label: t('dashboard.summary.pr'),
-      value: formatValue(record.point.value, unit),
-      hint: [
-        recordEntry && score === 'e1rm' && formatEntry(recordEntry, unit),
-        record.point.isRough && t('dashboard.tooltip.rough'),
-        formatDate(record.day),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      label: t('dashboard.summary.thisWeek'),
+      value: formatValue(thisWeek, unit),
+      hint: t('dashboard.summary.thisWeekHint'),
     },
     {
-      label: t('dashboard.summary.change'),
-      value: change ? formatChange(change.value, unit) : '—',
-      hint: change
-        ? `${formatPercent(change.percent)} · ${formatShortDate(change.from)} → ${formatShortDate(change.to)}`
-        : t('dashboard.summary.changeEmpty'),
+      label: t('dashboard.summary.averageWeek'),
+      value: average == null ? '—' : formatValue(average, unit),
+      hint: t(`dashboard.summary.${average == null ? 'averageWeekEmpty' : 'averageWeekHint'}`),
     },
     {
-      label: t('dashboard.summary.sessions'),
-      value: summary.trainingDays,
-      hint: t('dashboard.summary.sessionsHint'),
+      label: t('dashboard.summary.biggestWeek'),
+      value: biggest ? formatValue(biggest.value, unit) : '—',
+      hint: biggest
+        ? `${formatShortDate(biggest.week)} – ${formatDate(addDays(biggest.week, 6))}`
+        : undefined,
     },
-    {
-      label: t('dashboard.summary.daysSincePr'),
-      value: summary.daysSinceRecord,
-    },
+    getTrainingDaysCard(trainingDays),
   ]
+
+  const cards = summary
+    ? getScoreCards(summary)
+    : volumeSummary
+      ? getVolumeCards(volumeSummary)
+      : null
+  if (!cards) return null
 
   return (
     <Box sx={{ mb: 3 }}>
       <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-        {t('dashboard.summary.title')} · {t(`dashboard.metric.${SCORE_LABELS[score]}`)}
+        {t('dashboard.summary.title')} ·{' '}
+        {t(`dashboard.metric.${isVolume ? 'volume' : SCORE_LABELS[score]}`)}
       </Typography>
       <Box
         sx={{
