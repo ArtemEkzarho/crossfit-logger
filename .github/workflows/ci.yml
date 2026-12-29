@@ -1,0 +1,64 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run of the previous one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [frontend, backend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.part }}
+    env:
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.mongodb-binaries
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.part }}/pnpm-lock.yaml
+
+      # The backend tests run against a real MongoDB, downloaded on the first run
+      - uses: actions/cache@v6
+        if: matrix.part == 'backend'
+        with:
+          path: .mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ hashFiles('backend/pnpm-lock.yaml') }}
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Formatting
+        run: pnpm exec prettier --check "**/*.{ts,tsx,mts,js,mjs,json,css,html}"
+
+      - name: Types
+        if: matrix.part == 'backend'
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build

@@ -22,16 +22,13 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Exercise } from '../../types/exercise'
 import { getExerciseMetric, getMaxValue } from '../../types/exercise'
+import { formatCalendarDate } from '../../utils/dates'
 
 interface ExercisesTableProps {
   exercises: Exercise[]
   onNavigate: (name: string) => void
   onCreate: () => void
   onDelete: (exercise: Exercise) => void
-}
-
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString()
 }
 
 export default function ExercisesTable({
@@ -42,7 +39,7 @@ export default function ExercisesTable({
 }: ExercisesTableProps) {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   if (exercises.length === 0) {
     return (
@@ -74,10 +71,18 @@ export default function ExercisesTable({
               sx={{ cursor: 'pointer' }}
             >
               <CardContent>
-                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                <Stack
+                  direction="row"
+                  sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+                >
                   <Box>
                     <Typography variant="h6">{exercise.name}</Typography>
-                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5 }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      useFlexGap
+                      sx={{ flexWrap: 'wrap', mt: 0.5 }}
+                    >
                       {maxValue != null && (
                         <Chip
                           label={`${maxValue} ${metric === 'reps' ? t('exerciseDetail.weightHistory.header.reps') : t('dashboard.unit.kg')}`}
@@ -86,7 +91,11 @@ export default function ExercisesTable({
                         />
                       )}
                       {lastEntry && (
-                        <Chip label={formatDate(lastEntry.date)} size="small" variant="outlined" />
+                        <Chip
+                          label={formatCalendarDate(lastEntry.date, i18n.language)}
+                          size="small"
+                          variant="outlined"
+                        />
                       )}
                       <Chip
                         label={`${exercise.weightHistory.length} ${t('exercises.table.header.entries').toLowerCase()}`}
@@ -159,9 +168,15 @@ export default function ExercisesTable({
                   )}
                 </TableCell>
                 <TableCell align="right">{exercise.weightHistory.length}</TableCell>
-                <TableCell>{lastEntry ? formatDate(lastEntry.date) : '—'}</TableCell>
+                <TableCell>
+                  {lastEntry ? formatCalendarDate(lastEntry.date, i18n.language) : '—'}
+                </TableCell>
                 <TableCell align="center">
-                  <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', justifyContent: 'center' }}>
+                  <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ alignItems: 'center', justifyContent: 'center' }}
+                  >
                     <Tooltip title={t('common.delete')}>
                       <IconButton
                         size="small"

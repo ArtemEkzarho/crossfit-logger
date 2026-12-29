@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { EXERCISE_NAMES, type ExerciseName } from '../../types/exercise'
 import AnalyticsChart from './AnalyticsChart'
-import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
-import { PERIOD_OPTIONS, type Period } from './ChartFilters/PeriodSelector'
 import ChartFilters from './ChartFilters'
-import { CHART_METRICS, type ChartMetric } from './metrics'
+import { PERIOD_OPTIONS, type Period } from './ChartFilters/PeriodSelector'
 import SummaryCards from './SummaryCards'
+import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
+import { CHART_METRICS, type ChartMetric } from './metrics'
 
 const EXERCISE_NAME_SET: ReadonlySet<string> = new Set(EXERCISE_NAMES)
 const PERIOD_SET: ReadonlySet<number> = new Set(PERIOD_OPTIONS)

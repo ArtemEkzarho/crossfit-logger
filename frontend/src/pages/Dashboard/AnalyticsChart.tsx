@@ -17,9 +17,9 @@ import {
 } from 'recharts'
 import { useExerciseAnalytics } from '../../api/hooks/useExercises'
 import { getExerciseMetric, type ExerciseMetric } from '../../types/exercise'
+import ChartTooltip from './ChartTooltip'
 import { metricAtom, periodAtom, selectedExerciseAtom } from './atoms'
 import { buildChartData, type ChartRow } from './buildChartData'
-import ChartTooltip from './ChartTooltip'
 import { getToday, type ChartMetric } from './metrics'
 import { useFormatters } from './useFormatters'
 

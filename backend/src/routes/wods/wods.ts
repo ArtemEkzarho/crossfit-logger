@@ -1,79 +1,60 @@
-import { Response } from 'express';
-import { getAuth } from '@clerk/express';
-import { clerkClient } from '@clerk/express';
-import Wod from '../../models/Wod';
+import { Request, Response } from 'express'
+import { Types } from 'mongoose'
+import { getUserId } from '../../middleware/requireUser'
+import Wod from '../../models/Wod'
+import { getUserNames } from '../../services/userNames'
 
-async function resolveUserName(userId: string): Promise<string> {
-  try {
-    const user = await clerkClient.users.getUser(userId);
-    return user.username || [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Unknown';
-  } catch {
-    return 'Unknown';
-  }
+export async function listWods(_req: Request, res: Response) {
+  const wods = await Wod.find({}).sort({ date: -1 }).limit(200)
+  res.json(wods)
 }
 
-export async function listWods(_req: unknown, res: Response) {
-  try {
-    const wods = await Wod.find({}).sort({ date: -1 }).limit(200);
-    res.json(wods);
-  } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
-  }
+export async function createWod(req: Request, res: Response) {
+  const userId = getUserId(req)
+
+  // Pick fields explicitly so the client cannot set the author, the results or the id
+  const { date, type, name, movements, notes } = req.body
+  const wod = await Wod.create({ createdBy: userId, date, type, name, movements, notes })
+  res.status(201).json(wod)
 }
 
-export async function createWod(req: any, res: Response) {
-  try {
-    const { userId } = getAuth(req);
-    const wod = await Wod.create({ createdBy: userId, ...req.body });
-    res.status(201).json(wod);
-  } catch (error) {
-    res.status(400).json({ error: (error as Error).message });
-  }
+export async function deleteWod(req: Request<{ id: string }>, res: Response) {
+  const userId = getUserId(req)
+  const wod = await Wod.findOneAndDelete({ _id: req.params.id, createdBy: userId })
+  if (!wod) return res.status(404).json({ error: 'WOD not found or not authorized' })
+  res.json({ message: 'WOD deleted' })
 }
 
-export async function deleteWod(req: any, res: Response) {
-  try {
-    const { userId } = getAuth(req);
-    const wod = await Wod.findOneAndDelete({ _id: req.params.id, createdBy: userId });
-    if (!wod) return res.status(404).json({ error: 'WOD not found or not authorized' });
-    res.json({ message: 'WOD deleted' });
-  } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
-  }
+export async function addResult(req: Request<{ id: string }>, res: Response) {
+  const userId = getUserId(req)
+  const userName = (await getUserNames([userId])).get(userId)
+
+  // Pick fields explicitly so the client cannot log a result as another user
+  const { timeSeconds, rounds, reps, totalReps, notes, rxd } = req.body
+  const result = { userId, userName, timeSeconds, rounds, reps, totalReps, notes, rxd }
+
+  const wod = await Wod.findByIdAndUpdate(
+    req.params.id,
+    { $push: { results: result } },
+    { returnDocument: 'after' }
+  )
+
+  if (!wod) return res.status(404).json({ error: 'WOD not found' })
+  res.status(201).json(wod)
 }
 
-export async function addResult(req: any, res: Response) {
-  try {
-    const { userId } = getAuth(req);
-    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
-    const userName = await resolveUserName(userId);
+export async function deleteResult(req: Request<{ id: string; resultId: string }>, res: Response) {
+  const userId = getUserId(req)
+  const { id, resultId } = req.params
 
-    const wod = await Wod.findByIdAndUpdate(
-      req.params.id,
-      { $push: { results: { userId, userName, ...req.body } } },
-      { new: true }
-    );
+  // $elemMatch: the id and the user must match the same result, not two different ones
+  const ownResult = { _id: new Types.ObjectId(resultId), userId }
+  const wod = await Wod.findOneAndUpdate(
+    { _id: id, results: { $elemMatch: ownResult } },
+    { $pull: { results: ownResult } },
+    { returnDocument: 'after' }
+  )
 
-    if (!wod) return res.status(404).json({ error: 'WOD not found' });
-    res.status(201).json(wod);
-  } catch (error) {
-    res.status(400).json({ error: (error as Error).message });
-  }
-}
-
-export async function deleteResult(req: any, res: Response) {
-  try {
-    const { userId } = getAuth(req);
-
-    const wod = await Wod.findOneAndUpdate(
-      { _id: req.params.id, 'results._id': req.params.resultId, 'results.userId': userId },
-      { $pull: { results: { _id: req.params.resultId } } },
-      { new: true }
-    );
-
-    if (!wod) return res.status(404).json({ error: 'Result not found or not authorized' });
-    res.json(wod);
-  } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
-  }
+  if (!wod) return res.status(404).json({ error: 'Result not found or not authorized' })
+  res.json(wod)
 }

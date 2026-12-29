@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { EXERCISE_NAMES } from '../../types/exercise'
 import type { WodMovement, WodType } from '../../types/wod'
 import { WOD_TYPES } from '../../types/wod'
+import { todayISO } from '../../utils/dates'
 
 export interface WodFormData {
   date: string
@@ -31,7 +32,7 @@ export interface WodFormData {
 }
 
 export const emptyWodForm = (): WodFormData => ({
-  date: new Date().toISOString().split('T')[0],
+  date: todayISO(),
   type: 'forTime',
   name: '',
   movements: [{ name: '', reps: undefined, weight: undefined, sets: undefined }],
@@ -80,7 +81,6 @@ export default function WodFormDialog({
       <DialogTitle>{t('wods.form.title')}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
-
           <Stack direction="row" spacing={2}>
             <TextField
               label={t('wods.form.date')}
@@ -111,6 +111,7 @@ export default function WodFormDialog({
             fullWidth
             value={formData.name}
             onChange={(e) => set({ name: e.target.value })}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
             placeholder="Fran, Helen, Grace..."
           />
 
@@ -146,7 +147,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.reps ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { reps: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        reps: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 1 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -157,7 +160,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.weight ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { weight: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        weight: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 0 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -168,7 +173,9 @@ export default function WodFormDialog({
                     size="small"
                     value={m.sets ?? ''}
                     onChange={(e) =>
-                      updateMovement(i, { sets: e.target.value ? Number(e.target.value) : undefined })
+                      updateMovement(i, {
+                        sets: e.target.value ? Number(e.target.value) : undefined,
+                      })
                     }
                     slotProps={{ htmlInput: { min: 1 } }}
                     sx={{ flex: '1 1 90px' }}
@@ -195,14 +202,14 @@ export default function WodFormDialog({
             fullWidth
             value={formData.notes}
             onChange={(e) => set({ notes: e.target.value })}
+            slotProps={{ htmlInput: { maxLength: 1000 } }}
           />
-
         </Stack>
       </DialogContent>
 
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button onClick={onSubmit} variant="contained" disabled={isSaving}>
+        <Button onClick={onSubmit} variant="contained" disabled={isSaving || !formData.date}>
           {isSaving ? t('common.saving') : t('wods.form.submit')}
         </Button>
       </DialogActions>

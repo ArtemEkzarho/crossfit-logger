@@ -51,7 +51,10 @@ export interface AddWodResultData {
   rxd: boolean
 }
 
-export function formatResult(type: WodType, result: Pick<WodResult, 'timeSeconds' | 'rounds' | 'reps' | 'totalReps'>): string | null {
+export function formatResult(
+  type: WodType,
+  result: Pick<WodResult, 'timeSeconds' | 'rounds' | 'reps' | 'totalReps'>
+): string | null {
   switch (type) {
     case 'forTime': {
       if (result.timeSeconds == null) return null
@@ -61,7 +64,9 @@ export function formatResult(type: WodType, result: Pick<WodResult, 'timeSeconds
     }
     case 'amrap':
       if (result.rounds == null) return null
-      return result.reps != null ? `${result.rounds} rds + ${result.reps} reps` : `${result.rounds} rounds`
+      return result.reps != null
+        ? `${result.rounds} rds + ${result.reps} reps`
+        : `${result.rounds} rounds`
     case 'emom':
       return result.rounds != null ? `${result.rounds} rounds` : null
     case 'tabata':
@@ -71,7 +76,10 @@ export function formatResult(type: WodType, result: Pick<WodResult, 'timeSeconds
   }
 }
 
-export const WOD_TYPE_COLORS: Record<WodType, 'primary' | 'success' | 'warning' | 'error' | 'default'> = {
+export const WOD_TYPE_COLORS: Record<
+  WodType,
+  'primary' | 'success' | 'warning' | 'error' | 'default'
+> = {
   forTime: 'primary',
   amrap: 'success',
   emom: 'warning',

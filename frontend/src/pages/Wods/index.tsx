@@ -1,8 +1,23 @@
 import { Add } from '@mui/icons-material'
-import { Alert, Box, Button, CircularProgress, Container, Snackbar, Stack, Typography } from '@mui/material'
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAddWodResult, useCreateWod, useDeleteWod, useDeleteWodResult, useWods } from '../../api/hooks/useWods'
+import {
+  useAddWodResult,
+  useCreateWod,
+  useDeleteWod,
+  useDeleteWodResult,
+  useWods,
+} from '../../api/hooks/useWods'
 import type { AddWodResultData, CreateWodData, Wod } from '../../types/wod'
 import DeleteWodDialog from './DeleteWodDialog'
 import WodCard from './WodCard'
@@ -22,8 +37,14 @@ export default function Wods() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [resultTarget, setResultTarget] = useState<Wod | null>(null)
   const [resultForm, setResultForm] = useState<ResultFormData>(emptyResultForm())
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
-    open: false, message: '', severity: 'success',
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean
+    message: string
+    severity: 'success' | 'error'
+  }>({
+    open: false,
+    message: '',
+    severity: 'success',
   })
 
   const showSnack = (message: string, severity: 'success' | 'error' = 'success') =>
@@ -56,7 +77,10 @@ export default function Wods() {
       data.timeSeconds =
         (Number(resultForm.resultMinutes) || 0) * 60 + (Number(resultForm.resultSeconds) || 0)
     }
-    if ((resultTarget.type === 'amrap' || resultTarget.type === 'emom') && resultForm.resultRounds) {
+    if (
+      (resultTarget.type === 'amrap' || resultTarget.type === 'emom') &&
+      resultForm.resultRounds
+    ) {
       data.rounds = Number(resultForm.resultRounds)
     }
     if (resultTarget.type === 'amrap' && resultForm.resultReps) {
@@ -99,7 +123,14 @@ export default function Wods() {
   if (isLoading) {
     return (
       <Container maxWidth="md">
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '50vh',
+          }}
+        >
           <CircularProgress />
         </Box>
       </Container>
@@ -125,7 +156,12 @@ export default function Wods() {
           direction="row"
           spacing={2}
           useFlexGap
-          sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', mb: 2 }}
+          sx={{
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            flexWrap: 'wrap',
+            mb: 2,
+          }}
         >
           <Box>
             <Typography variant="h3" component="h1" gutterBottom>
@@ -159,7 +195,10 @@ export default function Wods() {
                 key={wod._id}
                 wod={wod}
                 onDelete={setDeleteId}
-                onAddResult={(w) => { setResultTarget(w); setResultForm(emptyResultForm()) }}
+                onAddResult={(w) => {
+                  setResultTarget(w)
+                  setResultForm(emptyResultForm())
+                }}
                 onDeleteResult={handleDeleteResult}
               />
             ))}
@@ -197,7 +236,10 @@ export default function Wods() {
           autoHideDuration={4000}
           onClose={() => setSnackbar((p) => ({ ...p, open: false }))}
         >
-          <Alert severity={snackbar.severity} onClose={() => setSnackbar((p) => ({ ...p, open: false }))}>
+          <Alert
+            severity={snackbar.severity}
+            onClose={() => setSnackbar((p) => ({ ...p, open: false }))}
+          >
             {snackbar.message}
           </Alert>
         </Snackbar>

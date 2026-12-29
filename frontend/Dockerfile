@@ -1,6 +1,6 @@
 FROM node:22.13.0-alpine AS builder
 
-RUN npm install -g pnpm
+RUN npm install -g pnpm@12.31.0
 
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

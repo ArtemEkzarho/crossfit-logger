@@ -1,8 +1,8 @@
-import mongoose, { Schema, Document, Types } from 'mongoose';
+import mongoose, { Schema, Document, Types } from 'mongoose'
 
-// Allowed exercise names - extend this list as needed
-export const EXERCISE_NAMES = [
-  // Barbell — weight
+// Allowed exercises - extend these lists as needed, keep in sync with the frontend
+// Barbell - weight is required
+const WEIGHT_EXERCISES = [
   'Deadlift',
   'Power Clean',
   'Squat Clean',
@@ -19,7 +19,10 @@ export const EXERCISE_NAMES = [
   'Hang Power Snatch',
   'Snatch',
   'Back Lunges',
-  // Bodyweight — reps
+] as const
+
+// Bodyweight - reps are required
+const REPS_EXERCISES = [
   'Push Up',
   'Pull Up',
   'Handstand Push Up',
@@ -31,24 +34,34 @@ export const EXERCISE_NAMES = [
   'Burpee',
   'Box Jump',
   'Double Under',
-] as const;
-export type ExerciseName = typeof EXERCISE_NAMES[number];
+] as const
+
+export const EXERCISE_NAMES = [...WEIGHT_EXERCISES, ...REPS_EXERCISES] as const
+export type ExerciseName = (typeof EXERCISE_NAMES)[number]
+
+export function isExerciseName(name: string): name is ExerciseName {
+  return (EXERCISE_NAMES as readonly string[]).includes(name)
+}
+
+export function getExerciseMetric(name: ExerciseName): 'weight' | 'reps' {
+  return (REPS_EXERCISES as readonly string[]).includes(name) ? 'reps' : 'weight'
+}
 
 export interface IWeightEntry {
-  _id: Types.ObjectId;
-  weight: number;
-  reps?: number;
-  sets?: number;
-  notes?: string;
-  date: Date;
+  _id: Types.ObjectId
+  weight: number
+  reps?: number
+  sets?: number
+  notes?: string
+  date: Date
 }
 
 export interface IExercise extends Document {
-  userId: string;
-  name: ExerciseName;
-  weightHistory: IWeightEntry[];
-  createdAt: Date;
-  updatedAt: Date;
+  userId: string
+  name: ExerciseName
+  weightHistory: IWeightEntry[]
+  createdAt: Date
+  updatedAt: Date
 }
 
 const WeightEntrySchema = new Schema<IWeightEntry>({
@@ -76,7 +89,7 @@ const WeightEntrySchema = new Schema<IWeightEntry>({
     required: true,
     default: Date.now,
   },
-});
+})
 
 const ExerciseSchema = new Schema<IExercise>(
   {
@@ -100,9 +113,9 @@ const ExerciseSchema = new Schema<IExercise>(
   {
     timestamps: true,
   }
-);
+)
 
 // One exercise per type per user
-ExerciseSchema.index({ userId: 1, name: 1 }, { unique: true });
+ExerciseSchema.index({ userId: 1, name: 1 }, { unique: true })
 
-export default mongoose.model<IExercise>('Exercise', ExerciseSchema);
+export default mongoose.model<IExercise>('Exercise', ExerciseSchema)

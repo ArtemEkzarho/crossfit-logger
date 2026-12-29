@@ -28,12 +28,21 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
   return (
     <Drawer anchor="left" open={open} onClose={onClose}>
       <Box sx={{ width: 250 }} role="presentation">
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', pr: 1 }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', pr: 1 }}
+        >
           <Show when="signed-in">
             <Stack
               direction="row"
               spacing={1.5}
-              sx={{ alignItems: 'center', justifyContent: 'center', py: 2, overflow: 'hidden', cursor: 'pointer' }}
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                py: 2,
+                overflow: 'hidden',
+                cursor: 'pointer',
+              }}
               onClick={(e) => {
                 const btn =
                   e.currentTarget.querySelector<HTMLButtonElement>('.cl-userButtonTrigger')

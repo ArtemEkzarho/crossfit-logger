@@ -47,6 +47,17 @@ function buildTicks([start, end]: [number, number]): number[] {
   return ticks
 }
 
+/**
+ * Colors by user id, in the order users started the exercise. The server sorts by the last update,
+ * so using its order would change everyone's color with each new entry.
+ */
+function assignColors(exercises: Exercise[]): Map<string, string> {
+  const sorted = [...exercises].sort(
+    (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || (a.userId < b.userId ? -1 : 1)
+  )
+  return new Map(sorted.map(({ userId }, i) => [userId, USER_COLORS[i % USER_COLORS.length]]))
+}
+
 export function buildChartData(
   exercises: Exercise[],
   metric: ChartMetric,
@@ -68,12 +79,14 @@ export function buildChartData(
     rows.set(day, row)
   }
 
-  exercises.forEach((exercise, i) => {
+  const colors = assignColors(exercises)
+
+  exercises.forEach((exercise) => {
     const { userId } = exercise
     const user: ChartSeries = {
       userId,
       name: exercise.userName || 'Unknown',
-      color: USER_COLORS[i % USER_COLORS.length],
+      color: colors.get(userId)!,
     }
 
     if (isVolume) {

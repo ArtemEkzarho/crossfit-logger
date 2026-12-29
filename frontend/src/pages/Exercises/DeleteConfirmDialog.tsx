@@ -35,12 +35,7 @@ export default function DeleteConfirmDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button
-          onClick={onConfirm}
-          color="error"
-          variant="contained"
-          disabled={isDeleting}
-        >
+        <Button onClick={onConfirm} color="error" variant="contained" disabled={isDeleting}>
           {isDeleting ? t('common.deleting') : t('common.delete')}
         </Button>
       </DialogActions>

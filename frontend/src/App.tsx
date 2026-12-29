@@ -1,8 +1,8 @@
+import { CircularProgress, Box } from '@mui/material'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { CircularProgress, Box } from '@mui/material'
-import LocaleWrapper from './components/LocaleWrapper'
 import Layout from './components/Layout'
+import LocaleWrapper from './components/LocaleWrapper'
 import ProtectedRoute from './components/ProtectedRoute'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -14,7 +14,9 @@ const Wods = lazy(() => import('./pages/Wods'))
 
 function PageLoader() {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+    <Box
+      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}
+    >
       <CircularProgress />
     </Box>
   )

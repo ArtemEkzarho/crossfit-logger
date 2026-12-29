@@ -41,13 +41,13 @@ export default function Exercises() {
   })
 
   const handleOpenCreate = () => {
-    setFormData(emptyForm)
+    setFormData(emptyForm())
     setFormOpen(true)
   }
 
   const handleCloseForm = () => {
     setFormOpen(false)
-    setFormData(emptyForm)
+    setFormData(emptyForm())
   }
 
   const handleFormChange =
@@ -103,7 +103,14 @@ export default function Exercises() {
   if (isLoading) {
     return (
       <Container maxWidth="lg">
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '50vh',
+          }}
+        >
           <CircularProgress />
         </Box>
       </Container>
@@ -131,7 +138,12 @@ export default function Exercises() {
           direction="row"
           spacing={2}
           useFlexGap
-          sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', mb: 2 }}
+          sx={{
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            flexWrap: 'wrap',
+            mb: 2,
+          }}
         >
           <Box>
             <Typography variant="h3" component="h1" gutterBottom>

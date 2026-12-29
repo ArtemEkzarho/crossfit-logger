@@ -49,17 +49,20 @@ export default function EditEntryDialog({
   if (editEntry?.entryId !== loadedEntryId) {
     setLoadedEntryId(editEntry?.entryId)
     setPercentDraft(
-      editEntry?.weight && maxValue
-        ? ((Number(editEntry.weight) / maxValue) * 100).toFixed(1)
-        : ''
+      editEntry?.weight && maxValue ? ((Number(editEntry.weight) / maxValue) * 100).toFixed(1) : ''
     )
   }
 
   const isSubmitDisabled = isReps
-    ? !editEntry?.reps || Number(editEntry.reps) < 1 || Number(editEntry.reps) > 500 || isSaving
+    ? !editEntry?.reps ||
+      Number(editEntry.reps) < 1 ||
+      Number(editEntry.reps) > 500 ||
+      !editEntry.date ||
+      isSaving
     : !editEntry?.weight ||
       Number(editEntry.weight) < 1 ||
       Number(editEntry.weight) > 300 ||
+      !editEntry.date ||
       isSaving
 
   return (

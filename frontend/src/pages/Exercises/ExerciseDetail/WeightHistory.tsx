@@ -20,6 +20,7 @@ import {
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { ExerciseMetric, WeightEntry } from '../../../types/exercise'
+import { formatCalendarDate } from '../../../utils/dates'
 
 interface WeightHistoryProps {
   entries: WeightEntry[]
@@ -27,10 +28,6 @@ interface WeightHistoryProps {
   metric: ExerciseMetric
   onEdit: (entry: WeightEntry) => void
   onDelete: (entryId: string) => void
-}
-
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString()
 }
 
 export default function WeightHistory({
@@ -43,7 +40,7 @@ export default function WeightHistory({
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isReps = metric === 'reps'
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   if (entries.length === 0) {
     return (
@@ -60,13 +57,12 @@ export default function WeightHistory({
           const primaryValue = isReps ? entry.reps : entry.weight
           const isPR = primaryValue != null && primaryValue === maxValue
           return (
-            <Card
-              key={entry._id}
-              onClick={() => onEdit(entry)}
-              sx={{ cursor: 'pointer' }}
-            >
+            <Card key={entry._id} onClick={() => onEdit(entry)} sx={{ cursor: 'pointer' }}>
               <CardContent sx={{ pb: '12px !important' }}>
-                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <Stack
+                  direction="row"
+                  sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+                >
                   <Box>
                     <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline', mb: 0.5 }}>
                       <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -88,7 +84,7 @@ export default function WeightHistory({
                     </Stack>
                     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                       <Typography variant="body2" color="text.secondary">
-                        {formatDate(entry.date)}
+                        {formatCalendarDate(entry.date, i18n.language)}
                       </Typography>
                       {isReps && entry.weight != null && (
                         <Typography variant="body2" color="text.secondary">
@@ -178,10 +174,16 @@ export default function WeightHistory({
                 onClick={() => onEdit(entry)}
                 sx={{ cursor: 'pointer' }}
               >
-                <TableCell>{formatDate(entry.date)}</TableCell>
+                <TableCell>{formatCalendarDate(entry.date, i18n.language)}</TableCell>
                 <TableCell align="right">
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'flex-end' }}>
-                    <Typography sx={{ fontWeight: isPR ? 700 : 400 }}>{primaryValue ?? '—'}</Typography>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: 'center', justifyContent: 'flex-end' }}
+                  >
+                    <Typography sx={{ fontWeight: isPR ? 700 : 400 }}>
+                      {primaryValue ?? '—'}
+                    </Typography>
                     {isPR && (
                       <Chip
                         label={t('exerciseDetail.weightHistory.pr')}

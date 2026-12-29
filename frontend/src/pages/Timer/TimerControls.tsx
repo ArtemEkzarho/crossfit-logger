@@ -48,8 +48,8 @@ export default function TimerControls() {
           {status === 'paused'
             ? t('timer.controls.resume')
             : status === 'done'
-            ? t('timer.controls.new')
-            : t('timer.controls.start')}
+              ? t('timer.controls.new')
+              : t('timer.controls.start')}
         </Button>
       )}
     </Stack>

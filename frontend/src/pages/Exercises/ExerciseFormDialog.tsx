@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExerciseName } from '../../types/exercise'
 import { EXERCISE_NAMES, getExerciseMetric } from '../../types/exercise'
+import { todayISO } from '../../utils/dates'
 
 export interface ExerciseFormData {
   name: ExerciseName | ''
@@ -26,14 +27,14 @@ export interface ExerciseFormData {
   date: string
 }
 
-export const emptyForm: ExerciseFormData = {
+export const emptyForm = (): ExerciseFormData => ({
   name: '',
   weight: '',
   reps: '',
   sets: '',
   notes: '',
-  date: new Date().toISOString().split('T')[0],
-}
+  date: todayISO(),
+})
 
 interface ExerciseFormDialogProps {
   open: boolean
@@ -77,11 +78,13 @@ export default function ExerciseFormDialog({
       !formData.reps ||
       Number(formData.reps) < 1 ||
       Number(formData.reps) > 500 ||
+      !formData.date ||
       isSaving
     : !formData.name ||
       !formData.weight ||
       Number(formData.weight) < 1 ||
       Number(formData.weight) > 300 ||
+      !formData.date ||
       isSaving
 
   return (
