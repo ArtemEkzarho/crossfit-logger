@@ -234,7 +234,7 @@
   "timer": {
     "title": "Таймер",
     "config": {
-      "forTimeHint": "Натисніть Старт і зупиніться, коли закінчите.",
+      "forTimeHint": "Натисніть «Старт», а коли закінчите — «Готово».",
       "work": "Робота (сек)",
       "workHelper": "5 – 300 с",
       "rest": "Відпочинок (сек)",
@@ -242,7 +242,11 @@
       "rounds": "Раунди",
       "roundsHelper": "1 – 50",
       "duration": "Тривалість (хв)",
-      "durationHelper": "1 – 120 хв"
+      "durationHelper": "1 – 120 хв",
+      "decrease": "Зменшити: {{label}}",
+      "increase": "Збільшити: {{label}}",
+      "minutesSummary": "{{minutes}} хв",
+      "tabataSummary": "{{work}} / {{rest}} с × {{rounds}}"
     },
     "display": {
       "getReady": "Готуйтесь!",
@@ -258,7 +262,8 @@
       "cancel": "Скасувати",
       "resume": "Продовжити",
       "start": "Старт",
-      "new": "Новий"
+      "new": "Новий",
+      "finish": "Готово"
     }
   }
 }

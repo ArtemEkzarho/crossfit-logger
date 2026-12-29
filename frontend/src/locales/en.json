@@ -234,7 +234,7 @@
   "timer": {
     "title": "Timer",
     "config": {
-      "forTimeHint": "Press Start and stop when you finish.",
+      "forTimeHint": "Press Start, then Finish when you are done.",
       "work": "Work (sec)",
       "workHelper": "5 – 300 s",
       "rest": "Rest (sec)",
@@ -242,7 +242,11 @@
       "rounds": "Rounds",
       "roundsHelper": "1 – 50",
       "duration": "Duration (min)",
-      "durationHelper": "1 – 120 min"
+      "durationHelper": "1 – 120 min",
+      "decrease": "Decrease: {{label}}",
+      "increase": "Increase: {{label}}",
+      "minutesSummary": "{{minutes}} min",
+      "tabataSummary": "{{work}} / {{rest}} s × {{rounds}}"
     },
     "display": {
       "getReady": "Get ready!",
@@ -258,7 +262,8 @@
       "cancel": "Cancel",
       "resume": "Resume",
       "start": "Start",
-      "new": "New"
+      "new": "New",
+      "finish": "Finish"
     }
   }
 }

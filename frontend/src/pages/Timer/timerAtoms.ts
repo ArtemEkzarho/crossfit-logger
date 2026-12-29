@@ -1,30 +1,68 @@
-import { atom } from 'jotai'
+import { atom, type Getter, type Setter } from 'jotai'
+import { savedAtom } from './savedAtom'
+import {
+  DURATION_RANGE,
+  TABATA_REST_RANGE,
+  TABATA_ROUNDS_RANGE,
+  TABATA_WORK_RANGE,
+  isInRange,
+  type SettingRange,
+} from './settings'
+import {
+  MODES,
+  getMoment,
+  getSignal,
+  getTotal,
+  type AudioEvent,
+  type Mode,
+  type Moment,
+  type Workout,
+} from './workout'
 
-export type Mode = 'AMRAP' | 'EMOM' | 'ForTime' | 'Tabata'
+export type { Mode }
 export type Status = 'idle' | 'countdown' | 'running' | 'paused' | 'done'
-export type AudioEvent = 'countdown' | 'transition' | 'done'
 
 export const PRE_COUNTDOWN = 5
 
-// ── Config atoms (persist across resets) ──────────────────────────────────────
+// ── Config atoms (persist across resets and reloads) ──────────────────────────
 
-export const modeAtom = atom<Mode>('AMRAP')
-export const durationMinAtom = atom(20)
-export const tabataWorkAtom = atom(20)
-export const tabataRestAtom = atom(10)
-export const tabataRoundsAtom = atom(8)
+const settingAtom = (key: string, initial: number, range: SettingRange) =>
+  savedAtom(key, initial, (value) => isInRange(value, range))
+
+export const modeAtom = savedAtom<Mode>('timer.mode', 'AMRAP', (value): value is Mode =>
+  MODES.includes(value as Mode)
+)
+export const durationMinAtom = settingAtom('timer.durationMin', 20, DURATION_RANGE)
+export const tabataWorkAtom = settingAtom('timer.tabataWork', 20, TABATA_WORK_RANGE)
+export const tabataRestAtom = settingAtom('timer.tabataRest', 10, TABATA_REST_RANGE)
+export const tabataRoundsAtom = settingAtom('timer.tabataRounds', 8, TABATA_ROUNDS_RANGE)
+
+const workoutAtom = atom<Workout>((get) => ({
+  mode: get(modeAtom),
+  durationMin: get(durationMinAtom),
+  tabataWork: get(tabataWorkAtom),
+  tabataRest: get(tabataRestAtom),
+  tabataRounds: get(tabataRoundsAtom),
+}))
 
 // ── Runtime atoms (cleared on reset) ─────────────────────────────────────────
 
-export const statusAtom = atom<Status>('idle')
-export const elapsedAtom = atom(0)
-export const currentRoundAtom = atom(1)
-export const phaseAtom = atom<'work' | 'rest'>('work')
-export const phaseElapsedAtom = atom(0)
-export const preCountdownAtom = atom(PRE_COUNTDOWN)
+// Phones stop intervals in the background and with the screen off, so time is never counted in
+// ticks: it is always the difference between clock readings.
+
+const currentStatusAtom = atom<Status>('idle')
+export const statusAtom = atom((get) => get(currentStatusAtom))
+/** Clock reading when the countdown or the current run began */
+const startedAtAtom = atom(0)
+/** Time of the runs before the last pause */
+const previousMsAtom = atom(0)
+/** Whole seconds on the timer as of the last tick */
+const elapsedAtom = atom(0)
+const currentPreCountdownAtom = atom(PRE_COUNTDOWN)
+export const preCountdownAtom = atom((get) => get(currentPreCountdownAtom))
 
 // New object per emission → useEffect always re-fires even for repeated events
-export const audioSignalAtom = atom<{ event: AudioEvent; id: number } | null>(null)
+export const audioSignalAtom = atom<{ event: AudioEvent } | null>(null)
 
 // ── Derived atoms ─────────────────────────────────────────────────────────────
 
@@ -33,177 +71,101 @@ export const isActiveAtom = atom((get) => {
   return s === 'running' || s === 'paused' || s === 'countdown'
 })
 
-export const displaySecAtom = atom((get) => {
-  const status = get(statusAtom)
-  const mode = get(modeAtom)
-  const elapsed = get(elapsedAtom)
-  const durationMin = get(durationMinAtom)
-  const phase = get(phaseAtom)
-  const phaseElapsed = get(phaseElapsedAtom)
-  const tabataWork = get(tabataWorkAtom)
-  const tabataRest = get(tabataRestAtom)
-
-  if (status === 'done' && mode !== 'ForTime') return 0
-  if (mode === 'AMRAP') return durationMin * 60 - elapsed
-  if (mode === 'EMOM') return 60 - (elapsed % 60)
-  if (mode === 'ForTime') return elapsed
-  return (phase === 'work' ? tabataWork : tabataRest) - phaseElapsed
+const momentAtom = atom<Moment>((get) => {
+  const workout = get(workoutAtom)
+  // The end belongs to the last round, not to the next one
+  if (get(statusAtom) === 'done' && workout.mode !== 'ForTime') {
+    return { ...getMoment(workout, get(elapsedAtom) - 1), remaining: 0 }
+  }
+  return getMoment(workout, get(elapsedAtom))
 })
 
-const countdownRemainingAtom = atom((get) => {
-  const mode = get(modeAtom)
-  const elapsed = get(elapsedAtom)
-  const durationMin = get(durationMinAtom)
-  const phase = get(phaseAtom)
-  const phaseElapsed = get(phaseElapsedAtom)
-  const tabataWork = get(tabataWorkAtom)
-  const tabataRest = get(tabataRestAtom)
-
-  if (mode === 'AMRAP') return durationMin * 60 - elapsed
-  if (mode === 'EMOM') return 60 - (elapsed % 60)
-  if (mode === 'ForTime') return null
-  return (phase === 'work' ? tabataWork : tabataRest) - phaseElapsed
-})
+export const currentRoundAtom = atom((get) => get(momentAtom).round)
+export const phaseAtom = atom((get) => get(momentAtom).phase)
+export const displaySecAtom = atom((get) => get(momentAtom).remaining ?? get(elapsedAtom))
 
 export const timerColorAtom = atom((get) => {
   const status = get(statusAtom)
   if (status === 'done') return 'error.main'
   if (status !== 'running') return 'text.secondary'
-  const r = get(countdownRemainingAtom)
-  if (r !== null && r <= 3) return 'warning.main'
+  const { remaining } = get(momentAtom)
+  if (remaining !== null && remaining <= 3) return 'warning.main'
   return 'success.main'
 })
 
 // ── Action atoms ──────────────────────────────────────────────────────────────
 
+/** Starts or resumes, after a countdown */
 export const startAtom = atom(null, (_get, set) => {
-  set(statusAtom, 'countdown')
-  set(preCountdownAtom, PRE_COUNTDOWN)
+  set(currentStatusAtom, 'countdown')
+  set(currentPreCountdownAtom, PRE_COUNTDOWN)
+  set(startedAtAtom, Date.now())
 })
 
-export const pauseAtom = atom(null, (_get, set) => {
-  set(statusAtom, 'paused')
+export const pauseAtom = atom(null, (get, set) => {
+  set(tickAtom)
+  if (get(statusAtom) !== 'running') return
+  set(previousMsAtom, get(previousMsAtom) + Date.now() - get(startedAtAtom))
+  set(currentStatusAtom, 'paused')
+})
+
+/** Stops a workout without an end of its own and keeps the time as the result */
+export const finishAtom = atom(null, (get, set) => {
+  set(tickAtom)
+  if (get(statusAtom) !== 'running') return
+  set(currentStatusAtom, 'done')
+  set(audioSignalAtom, { event: 'done' })
 })
 
 export const resetAtom = atom(null, (_get, set) => {
-  set(statusAtom, 'idle')
+  set(currentStatusAtom, 'idle')
+  set(previousMsAtom, 0)
   set(elapsedAtom, 0)
-  set(currentRoundAtom, 1)
-  set(phaseAtom, 'work')
-  set(phaseElapsedAtom, 0)
-  set(preCountdownAtom, PRE_COUNTDOWN)
+  set(currentPreCountdownAtom, PRE_COUNTDOWN)
   set(audioSignalAtom, null)
+})
+
+/** Cancels the countdown: back to the pause, or to the start if nothing has been done yet */
+export const cancelAtom = atom(null, (get, set) => {
+  if (get(previousMsAtom) > 0) set(currentStatusAtom, 'paused')
+  else set(resetAtom)
 })
 
 export const setModeAtom = atom(null, (_get, set, mode: Mode) => {
   set(modeAtom, mode)
-  set(statusAtom, 'idle')
-  set(elapsedAtom, 0)
-  set(currentRoundAtom, 1)
-  set(phaseAtom, 'work')
-  set(phaseElapsedAtom, 0)
-  set(preCountdownAtom, PRE_COUNTDOWN)
-  set(audioSignalAtom, null)
+  set(resetAtom)
 })
 
-const signal = (event: AudioEvent) => ({ event, id: Date.now() })
+function tickCountdown(get: Getter, set: Setter) {
+  const passed = Date.now() - get(startedAtAtom)
+  const next = Math.max(0, PRE_COUNTDOWN - Math.floor(passed / 1000))
+  if (next === get(currentPreCountdownAtom)) return
 
-export const tickAtom = atom(null, (get, set) => {
-  const status = get(statusAtom)
-
-  // ── Pre-start countdown ────────────────────────────────────────────────────
-  if (status === 'countdown') {
-    const next = get(preCountdownAtom) - 1
-    if (next <= 0) {
-      set(statusAtom, 'running')
-      set(preCountdownAtom, PRE_COUNTDOWN)
-      set(audioSignalAtom, signal('transition')) // GO!
-    } else {
-      set(preCountdownAtom, next)
-      set(audioSignalAtom, signal('countdown'))
-    }
-    return
-  }
-
-  if (status !== 'running') return
-
-  const mode = get(modeAtom)
-  const elapsed = get(elapsedAtom)
-  const durationMin = get(durationMinAtom)
-  const currentRound = get(currentRoundAtom)
-  const phase = get(phaseAtom)
-  const phaseElapsed = get(phaseElapsedAtom)
-  const tabataWork = get(tabataWorkAtom)
-  const tabataRest = get(tabataRestAtom)
-  const tabataRounds = get(tabataRoundsAtom)
-  const e = elapsed + 1
-
-  // ── AMRAP ──────────────────────────────────────────────────────────────────
-  if (mode === 'AMRAP') {
-    const total = durationMin * 60
-    if (e >= total) {
-      set(elapsedAtom, total)
-      set(statusAtom, 'done')
-      set(audioSignalAtom, signal('done'))
-    } else {
-      set(elapsedAtom, e)
-      const r = total - e
-      if (r <= 3 && r > 0) set(audioSignalAtom, signal('countdown'))
-    }
-    return
-  }
-
-  // ── EMOM ───────────────────────────────────────────────────────────────────
-  if (mode === 'EMOM') {
-    const total = durationMin * 60
-    const newRound = Math.min(Math.floor(e / 60) + 1, durationMin)
-    if (e >= total) {
-      set(elapsedAtom, total)
-      set(statusAtom, 'done')
-      set(currentRoundAtom, durationMin)
-      set(audioSignalAtom, signal('done'))
-    } else {
-      set(elapsedAtom, e)
-      if (newRound !== currentRound) {
-        set(currentRoundAtom, newRound)
-        set(audioSignalAtom, signal('transition'))
-      } else {
-        const r = 60 - (e % 60)
-        if (r <= 3 && r > 0) set(audioSignalAtom, signal('countdown'))
-      }
-    }
-    return
-  }
-
-  // ── For Time ───────────────────────────────────────────────────────────────
-  if (mode === 'ForTime') {
-    set(elapsedAtom, e)
-    return
-  }
-
-  // ── Tabata ─────────────────────────────────────────────────────────────────
-  const pe = phaseElapsed + 1
-  const dur = phase === 'work' ? tabataWork : tabataRest
-
-  if (pe >= dur) {
-    set(elapsedAtom, e)
-    if (phase === 'work') {
-      set(phaseAtom, 'rest')
-      set(phaseElapsedAtom, 0)
-      set(audioSignalAtom, signal('transition'))
-    } else if (currentRound >= tabataRounds) {
-      set(statusAtom, 'done')
-      set(audioSignalAtom, signal('done'))
-    } else {
-      set(phaseAtom, 'work')
-      set(phaseElapsedAtom, 0)
-      set(currentRoundAtom, currentRound + 1)
-      set(audioSignalAtom, signal('transition'))
-    }
+  if (next > 0) {
+    set(currentPreCountdownAtom, next)
+    set(audioSignalAtom, { event: 'countdown' })
   } else {
-    set(elapsedAtom, e)
-    set(phaseElapsedAtom, pe)
-    const r = dur - pe
-    if (r <= 3 && r > 0) set(audioSignalAtom, signal('countdown'))
+    set(currentStatusAtom, 'running')
+    set(startedAtAtom, get(startedAtAtom) + PRE_COUNTDOWN * 1000)
+    set(audioSignalAtom, { event: 'transition' }) // GO!
   }
+}
+
+/** Brings the timer up to date. Can be called at any moment and as often as needed. */
+export const tickAtom = atom(null, (get, set) => {
+  if (get(statusAtom) === 'countdown') tickCountdown(get, set)
+  if (get(statusAtom) !== 'running') return
+
+  const workout = get(workoutAtom)
+  const total = getTotal(workout) ?? Infinity
+  const previous = get(elapsedAtom)
+  const passedMs = get(previousMsAtom) + Date.now() - get(startedAtAtom)
+  const elapsed = Math.min(total, Math.floor(passedMs / 1000))
+  // The clock can also be set back
+  if (elapsed <= previous) return
+
+  set(elapsedAtom, elapsed)
+  if (elapsed >= total) set(currentStatusAtom, 'done')
+  const event = getSignal(workout, previous, elapsed)
+  if (event) set(audioSignalAtom, { event })
 })
