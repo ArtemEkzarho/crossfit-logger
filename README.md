@@ -48,7 +48,7 @@ VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 VITE_API_URL=http://localhost:3001
 ```
 
-`VITE_API_URL` is where the development server sends API requests.
+`VITE_API_URL` is where the development server sends API requests; `http://localhost:3001` is the default.
 
 ```bash
 cd frontend
