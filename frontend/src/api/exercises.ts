@@ -1,82 +1,40 @@
 import type { Exercise, LogWeightData, UpdateWeightEntryData } from '../types/exercise'
+import { request } from './client'
 
-// In development, use empty string to go through Vite proxy
-// In production, use VITE_API_URL
-const API_URL = import.meta.env.DEV ? '' : import.meta.env.VITE_API_URL || ''
+const exercisePath = (name: string) => `/exercises/${encodeURIComponent(name)}`
 
-async function fetchWithAuth(url: string, options: RequestInit = {}, token: string) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    },
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Request failed' }))
-    throw new Error(error.error || 'Request failed')
-  }
-
-  return response.json()
+export function getExercises(token: string) {
+  return request<Exercise[]>('/exercises', token)
 }
 
-export async function getExercises(token: string): Promise<Exercise[]> {
-  return fetchWithAuth(`${API_URL}/api/exercises`, {}, token)
+export function getExerciseAnalytics(name: string, token: string) {
+  return request<Exercise[]>(`/exercises/analytics/${encodeURIComponent(name)}`, token)
 }
 
-export async function getExerciseAnalytics(name: string, token: string): Promise<Exercise[]> {
-  return fetchWithAuth(`${API_URL}/api/exercises/analytics/${encodeURIComponent(name)}`, {}, token)
+export function getExerciseByName(name: string, token: string) {
+  return request<Exercise>(exercisePath(name), token)
 }
 
-export async function getExerciseByName(name: string, token: string): Promise<Exercise> {
-  return fetchWithAuth(`${API_URL}/api/exercises/${encodeURIComponent(name)}`, {}, token)
+export function logWeight(data: LogWeightData, token: string) {
+  return request<Exercise>('/exercises', token, { method: 'POST', body: data })
 }
 
-export async function logWeight(data: LogWeightData, token: string): Promise<Exercise> {
-  return fetchWithAuth(
-    `${API_URL}/api/exercises`,
-    {
-      method: 'POST',
-      body: JSON.stringify(data),
-    },
-    token
-  )
-}
-
-export async function updateWeightEntry(
+export function updateWeightEntry(
   name: string,
   entryId: string,
   data: UpdateWeightEntryData,
   token: string
-): Promise<Exercise> {
-  return fetchWithAuth(
-    `${API_URL}/api/exercises/${encodeURIComponent(name)}/entries/${entryId}`,
-    {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    },
-    token
-  )
+) {
+  return request<Exercise>(`${exercisePath(name)}/entries/${entryId}`, token, {
+    method: 'PUT',
+    body: data,
+  })
 }
 
-export async function deleteWeightEntry(
-  name: string,
-  entryId: string,
-  token: string
-): Promise<Exercise> {
-  return fetchWithAuth(
-    `${API_URL}/api/exercises/${encodeURIComponent(name)}/entries/${entryId}`,
-    { method: 'DELETE' },
-    token
-  )
+export function deleteWeightEntry(name: string, entryId: string, token: string) {
+  return request<Exercise>(`${exercisePath(name)}/entries/${entryId}`, token, { method: 'DELETE' })
 }
 
-export async function deleteExercise(name: string, token: string): Promise<{ message: string }> {
-  return fetchWithAuth(
-    `${API_URL}/api/exercises/${encodeURIComponent(name)}`,
-    { method: 'DELETE' },
-    token
-  )
+export function deleteExercise(name: string, token: string) {
+  return request<{ message: string }>(exercisePath(name), token, { method: 'DELETE' })
 }

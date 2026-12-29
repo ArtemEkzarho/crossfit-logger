@@ -77,6 +77,35 @@ describe('results', () => {
   })
 })
 
+describe('colors', () => {
+  const users = [
+    { ...exercise('zoe', [entry('2026-01-10', { weight: 80 })]), createdAt: '2025-01-01' },
+    { ...exercise('bob', [entry('2025-05-01', { weight: 90 })]), createdAt: '2025-02-01' },
+    { ...exercise('alice', [entry('2026-01-10', { weight: 70 })]), createdAt: '2025-03-01' },
+  ]
+  const colors = (exercises: Exercise[]) => {
+    const { series, records } = build(exercises, 'max')
+    return Object.fromEntries([...series, ...records].map((user) => [user.userId, user.color]))
+  }
+
+  it('are different and do not depend on the order from the server', () => {
+    const expected = colors(users)
+
+    expect(new Set(Object.values(expected)).size).toBe(3)
+    expect(colors([users[2], users[0], users[1]])).toEqual(expected)
+    expect(colors([...users].reverse())).toEqual(expected)
+  })
+
+  it('stay the same when a new user joins', () => {
+    const newcomer = {
+      ...exercise('adam', [entry('2026-01-10', { weight: 60 })]),
+      createdAt: '2026-01-10',
+    }
+
+    expect(colors([newcomer, ...users])).toMatchObject(colors(users))
+  })
+})
+
 describe('users without results in the period', () => {
   const inactive = exercise('bob', [
     entry('2025-05-01', { weight: 120 }),

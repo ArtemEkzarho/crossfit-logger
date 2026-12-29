@@ -1,4 +1,3 @@
-import { useAuth } from '@clerk/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ExerciseName, LogWeightData, UpdateWeightEntryData } from '../../types/exercise'
 import {
@@ -10,58 +9,43 @@ import {
   logWeight,
   updateWeightEntry,
 } from '../exercises'
+import { useAuthToken } from './useAuthToken'
 
 export function useExercises() {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
 
   return useQuery({
     queryKey: ['exercises'],
-    queryFn: async () => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return getExercises(token)
-    },
+    queryFn: async () => getExercises(await getToken()),
   })
 }
 
 export function useExerciseAnalytics(name: ExerciseName) {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
 
   return useQuery({
     queryKey: ['exercises', 'analytics', name],
-    queryFn: async () => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return getExerciseAnalytics(name, token)
-    },
+    queryFn: async () => getExerciseAnalytics(name, await getToken()),
     staleTime: 60 * 1000, // 1 minute — no refetch when switching back to a cached exercise
   })
 }
 
 export function useExercise(name: string) {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
 
   return useQuery({
     queryKey: ['exercises', name],
-    queryFn: async () => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return getExerciseByName(name, token)
-    },
+    queryFn: async () => getExerciseByName(name, await getToken()),
     enabled: !!name,
   })
 }
 
 export function useLogWeight() {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: LogWeightData) => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return logWeight(data, token)
-    },
+    mutationFn: async (data: LogWeightData) => logWeight(data, await getToken()),
     onSuccess: (exercise) => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
       queryClient.setQueryData(['exercises', exercise.name], exercise)
@@ -70,7 +54,7 @@ export function useLogWeight() {
 }
 
 export function useUpdateWeightEntry() {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -82,11 +66,7 @@ export function useUpdateWeightEntry() {
       name: string
       entryId: string
       data: UpdateWeightEntryData
-    }) => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return updateWeightEntry(name, entryId, data, token)
-    },
+    }) => updateWeightEntry(name, entryId, data, await getToken()),
     onSuccess: (exercise) => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
       queryClient.setQueryData(['exercises', exercise.name], exercise)
@@ -95,15 +75,12 @@ export function useUpdateWeightEntry() {
 }
 
 export function useDeleteWeightEntry() {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ name, entryId }: { name: string; entryId: string }) => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return deleteWeightEntry(name, entryId, token)
-    },
+    mutationFn: async ({ name, entryId }: { name: string; entryId: string }) =>
+      deleteWeightEntry(name, entryId, await getToken()),
     onSuccess: (exercise) => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
       queryClient.setQueryData(['exercises', exercise.name], exercise)
@@ -112,16 +89,14 @@ export function useDeleteWeightEntry() {
 }
 
 export function useDeleteExercise() {
-  const { getToken } = useAuth()
+  const getToken = useAuthToken()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (name: string) => {
-      const token = await getToken()
-      if (!token) throw new Error('Not authenticated')
-      return deleteExercise(name, token)
-    },
-    onSuccess: () => {
+    mutationFn: async (name: string) => deleteExercise(name, await getToken()),
+    onSuccess: (_result, name) => {
+      // Otherwise the page of the deleted exercise would show the cached data
+      queryClient.removeQueries({ queryKey: ['exercises', name] })
       queryClient.invalidateQueries({ queryKey: ['exercises'] })
     },
   })
