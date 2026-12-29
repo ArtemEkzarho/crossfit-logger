@@ -1,3 +1,3 @@
-import { createApp } from '../src/app';
+import { createApp } from '../src/app'
 
-export const app = createApp();
+export const app = createApp()

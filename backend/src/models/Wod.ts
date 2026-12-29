@@ -1,38 +1,38 @@
-import { Document, model, Schema, Types } from 'mongoose';
+import { Document, model, Schema, Types } from 'mongoose'
 
-export const WOD_TYPES = ['forTime', 'amrap', 'emom', 'tabata', 'custom'] as const;
-export type WodType = (typeof WOD_TYPES)[number];
+export const WOD_TYPES = ['forTime', 'amrap', 'emom', 'tabata', 'custom'] as const
+export type WodType = (typeof WOD_TYPES)[number]
 
 export interface IWodMovement {
-  name: string;
-  reps?: number;
-  weight?: number;
-  sets?: number;
+  name: string
+  reps?: number
+  weight?: number
+  sets?: number
 }
 
 export interface IWodResult {
-  _id: Types.ObjectId;
-  userId: string;
-  userName: string;
-  timeSeconds?: number;
-  rounds?: number;
-  reps?: number;
-  totalReps?: number;
-  notes?: string;
-  rxd: boolean;
-  loggedAt: Date;
+  _id: Types.ObjectId
+  userId: string
+  userName: string
+  timeSeconds?: number
+  rounds?: number
+  reps?: number
+  totalReps?: number
+  notes?: string
+  rxd: boolean
+  loggedAt: Date
 }
 
 export interface IWod extends Document {
-  createdBy: string;
-  date: Date;
-  type: WodType;
-  name?: string;
-  movements: IWodMovement[];
-  notes?: string;
-  results: IWodResult[];
-  createdAt: Date;
-  updatedAt: Date;
+  createdBy: string
+  date: Date
+  type: WodType
+  name?: string
+  movements: IWodMovement[]
+  notes?: string
+  results: IWodResult[]
+  createdAt: Date
+  updatedAt: Date
 }
 
 const WodMovementSchema = new Schema<IWodMovement>(
@@ -43,7 +43,7 @@ const WodMovementSchema = new Schema<IWodMovement>(
     sets: Number,
   },
   { _id: false }
-);
+)
 
 const WodResultSchema = new Schema<IWodResult>({
   userId: { type: String, required: true },
@@ -55,7 +55,7 @@ const WodResultSchema = new Schema<IWodResult>({
   notes: { type: String, trim: true },
   rxd: { type: Boolean, default: false },
   loggedAt: { type: Date, default: Date.now },
-});
+})
 
 const WodSchema = new Schema<IWod>(
   {
@@ -68,8 +68,8 @@ const WodSchema = new Schema<IWod>(
     results: { type: [WodResultSchema], default: [] },
   },
   { timestamps: true }
-);
+)
 
-WodSchema.index({ date: -1 });
+WodSchema.index({ date: -1 })
 
-export default model<IWod>('Wod', WodSchema);
+export default model<IWod>('Wod', WodSchema)

@@ -1,6 +1,6 @@
-import { z } from 'zod';
-import { calendarDate, optionalInt } from '../../middleware/validateBody';
-import { EXERCISE_NAMES, getExerciseMetric } from '../../models/Exercise';
+import { z } from 'zod'
+import { calendarDate, optionalInt } from '../../middleware/validateBody'
+import { EXERCISE_NAMES, getExerciseMetric } from '../../models/Exercise'
 
 const entryFields = {
   weight: z.number().min(1).max(300).optional(),
@@ -8,7 +8,7 @@ const entryFields = {
   sets: optionalInt(1, 10),
   notes: z.string().max(300).optional(),
   date: calendarDate,
-};
+}
 
 // Missing fields stay unchanged, null removes the field
 export const updateEntrySchema = z.object({
@@ -17,13 +17,13 @@ export const updateEntrySchema = z.object({
   sets: entryFields.sets.nullable(),
   notes: entryFields.notes.nullable(),
   date: calendarDate.optional(),
-});
+})
 
 export const logWeightSchema = z
   .object({ name: z.enum(EXERCISE_NAMES, { error: 'Unknown exercise' }), ...entryFields })
   .superRefine((entry, ctx) => {
-    const metric = getExerciseMetric(entry.name);
+    const metric = getExerciseMetric(entry.name)
     if (entry[metric] === undefined) {
-      ctx.addIssue({ code: 'custom', path: [metric], message: `Required for ${entry.name}` });
+      ctx.addIssue({ code: 'custom', path: [metric], message: `Required for ${entry.name}` })
     }
-  });
+  })
