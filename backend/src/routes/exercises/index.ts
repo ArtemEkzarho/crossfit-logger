@@ -1,6 +1,7 @@
 import express from 'express';
 import { requireUser } from '../../middleware/requireUser';
 import { validateBody } from '../../middleware/validateBody';
+import { validateObjectId } from '../../middleware/validateObjectId';
 import { getAnalyticsByName } from './analytics';
 import { updateEntry, deleteEntry } from './entries';
 import { listExercises, getExercise, logWeight, deleteExercise } from './exercises';
@@ -9,6 +10,7 @@ import { logWeightSchema, updateEntrySchema } from './schemas';
 const router = express.Router();
 
 router.use(requireUser);
+router.param('entryId', validateObjectId);
 
 // Analytics — must be registered before /:name to avoid shadowing
 router.get('/analytics/:name', getAnalyticsByName);

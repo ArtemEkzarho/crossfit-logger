@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
@@ -6,6 +6,7 @@ import { clearUserNameCache } from '../src/services/userNames';
 
 // The signed-in user comes from the x-user header instead of a Clerk session
 vi.mock('@clerk/express', () => ({
+  clerkMiddleware: () => (_req: Request, _res: Response, next: NextFunction) => next(),
   getAuth: (req: Request) => ({ userId: req.get('x-user') ?? null }),
   clerkClient: {
     users: {
