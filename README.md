@@ -1,228 +1,125 @@
 # Crossfit Logger
 
-A full-stack web application for tracking CrossFit workouts, monitoring progress, and viewing analytics.
-
-## Tech Stack
-
-**Backend:**
-- Node.js + Express.js 5
-- TypeScript
-- MongoDB with Mongoose
-- Clerk for authentication
-
-**Frontend:**
-- React 19 + TypeScript
-- Vite
-- Material-UI (MUI)
-- TanStack React Query
-- Jotai (atomic state management)
-- Recharts for analytics
-- react-i18next (English + Ukrainian)
-- Clerk for authentication
-
-**Infrastructure:**
-- pnpm monorepo
-- Railway deployment
-- Nixpacks containerization
+A web app for logging CrossFit workouts and following progress. It works on phones, where it can be installed as an app, and is available in English and Ukrainian.
 
 ## Features
 
-- **Exercise Tracking** — Log entries (weight + reps/sets/notes) per exercise; one document per exercise type per user with full history
-- **Two Metric Types** — Weight exercises track max kg (PR); bodyweight exercises (Push Up, Pull Up) track max reps
-- **Personal Best** — PR highlighted in the exercise detail view; a `%` button shows 50–90% breakdowns for warm-up planning
-- **Exercise Detail Page** — Per-exercise view with PR display, full history sorted by date, inline edit and delete
-- **Analytics Dashboard** — Max progression per user over time; lazy-loads per selected exercise (one request per tab, cached for 1 min); configurable period (7/14/30/90 days) with all-time PR fallback for inactive users
-- **Crossfit Timer** — Four modes with audio alerts and a 5-second pre-start countdown (see below)
-- **User Authentication** — Secure sign in/up via Clerk
-- **User-scoped Data** — Each user sees only their own exercises; analytics shows all users
-- **i18n** — English and Ukrainian; language switcher in the AppBar, persisted via localStorage
+- **Exercises** — log weight, reps, sets and notes for 27 exercises. Barbell exercises are measured in kg, bodyweight ones in reps. Each exercise has its history, personal record and a table of percentages of the record for planning working weights.
+- **WODs** — a shared board of workouts (For Time, AMRAP, EMOM, Tabata or custom). Everyone can add a WOD and log their result, scaled or Rx; only the author can delete a WOD or a result.
+- **Analytics** — estimated 1RM, best result, weekly volume and progress in percent, for periods from 7 days to a year. Your own line stands out, and others can be picked for comparison.
+- **Timer** — AMRAP, EMOM, For Time and Tabata with sound signals. It keeps the screen on and the time right even after the phone was locked. Works without signing in.
 
-### Supported Exercises
+Exercise history is visible to all signed-in users in the analytics, and WODs with their results are shared too. Only the owner can change their records.
 
-| Exercise | Metric |
-|----------|--------|
-| Deadlift, Power Clean, Bench Press, Front Squat, Back Squat | Weight (kg) |
-| Push Press, Strict Press, Overhead Squat, Power Snatch, Back Lunges | Weight (kg) |
-| Push Up, Pull Up | Reps |
+## Tech stack
 
-### Crossfit Timer
+| Part     | Main tools                                                                |
+| -------- | ------------------------------------------------------------------------- |
+| Frontend | React 19, TypeScript, Vite, MUI, TanStack Query, Jotai, Recharts, i18next |
+| Backend  | Node.js, Express 5, TypeScript, MongoDB with Mongoose, Zod                |
+| Both     | Clerk for authentication, Vitest, ESLint, Prettier, pnpm                  |
 
-Public route (`/timer`) — no login required.
+## Getting started
 
-| Mode | Description |
-|------|-------------|
-| **AMRAP** | Countdown from a set duration; do as many rounds as possible |
-| **EMOM** | Every Minute On the Minute; beeps at each new minute |
-| **For Time** | Count-up stopwatch; stop manually when finished |
-| **Tabata** | Configurable work/rest intervals × N rounds |
+You need Node.js 22.13 or newer (22.x or 24.x), pnpm 12, a MongoDB database and a [Clerk](https://clerk.com) application.
 
-Audio cues via Web Audio API: beep at 3/2/1 seconds remaining, double beep on interval transitions, triple beep on completion. A 5-second "Get ready!" countdown plays before every mode starts.
+The frontend and the backend are two separate projects, each with its own dependencies.
 
-## Project Structure
+**1. Backend.** Create `backend/.env.local`:
 
-```
-crossfit-logger/
-├── backend/
-│   ├── src/
-│   │   ├── server.ts               # Express app entry point
-│   │   ├── models/
-│   │   │   └── Exercise.ts         # MongoDB schema (weightHistory array)
-│   │   └── routes/
-│   │       └── exercises/
-│   │           ├── index.ts        # Router assembly
-│   │           ├── analytics.ts    # GET /analytics/:name
-│   │           ├── entries.ts      # PUT/DELETE /:name/entries/:entryId
-│   │           ├── exercises.ts    # GET, POST, DELETE /:name
-│   │           └── helpers.ts      # Clerk user name lookup
-│   └── package.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── main.tsx                # App entry with providers
-│   │   ├── App.tsx                 # Route definitions
-│   │   ├── i18n.ts                 # i18next setup (EN + UK)
-│   │   ├── locales/
-│   │   │   ├── en.json             # English strings
-│   │   │   └── uk.json             # Ukrainian strings
-│   │   ├── pages/
-│   │   │   ├── Home.tsx            # Landing page
-│   │   │   ├── Dashboard/          # Per-exercise analytics charts
-│   │   │   │   ├── index.tsx           # Page layout
-│   │   │   │   ├── AnalyticsChart.tsx  # Chart (reads atoms + runs query)
-│   │   │   │   ├── ChartTooltip.tsx    # Tooltip with weight × reps × sets
-│   │   │   │   ├── SummaryCards.tsx    # Current user's PR, change, training days
-│   │   │   │   ├── atoms.ts            # selectedExercise + metric + period atoms
-│   │   │   │   ├── metrics.ts          # Metric formulas (1RM, volume) + date helpers
-│   │   │   │   ├── buildChartData.ts   # Pure data transform for the chart
-│   │   │   │   ├── buildSummary.ts     # Pure data transform for the cards
-│   │   │   │   ├── useFormatters.ts    # Localized dates, values and entries
-│   │   │   │   ├── userColors.ts       # 20-color palette
-│   │   │   │   └── ChartFilters/
-│   │   │   │       ├── index.tsx
-│   │   │   │       ├── ExerciseSelector.tsx
-│   │   │   │       ├── MetricSelector.tsx
-│   │   │   │       └── PeriodSelector.tsx
-│   │   │   ├── Timer/              # Crossfit timer (Jotai atoms)
-│   │   │   │   ├── index.tsx           # Orchestrator (effects only)
-│   │   │   │   ├── timerAtoms.ts       # All state, derived values, and actions
-│   │   │   │   ├── timerAudio.ts       # Web Audio API beep utilities
-│   │   │   │   ├── timerHelpers.ts     # fmt() helper
-│   │   │   │   ├── TimerDisplay.tsx    # Clock display + sub-labels
-│   │   │   │   ├── TimerConfig.tsx     # Mode-specific config fields
-│   │   │   │   └── TimerControls.tsx   # Start/Pause/Reset buttons
-│   │   │   └── Exercises/
-│   │   │       ├── index.tsx               # Exercise list page
-│   │   │       ├── ExerciseDetail.tsx      # Detail page orchestrator
-│   │   │       ├── ExerciseDetail/
-│   │   │       │   ├── ExerciseDetailHeader.tsx  # PR display + % calculator dialog
-│   │   │       │   ├── WeightHistory.tsx          # Responsive table/cards
-│   │   │       │   ├── EditEntryDialog.tsx        # Edit entry dialog
-│   │   │       │   └── DeleteEntryDialog.tsx      # Delete confirm dialog
-│   │   │       ├── ExercisesTable.tsx      # Clickable exercise list
-│   │   │       ├── ExerciseFormDialog.tsx  # Log entry dialog
-│   │   │       └── DeleteConfirmDialog.tsx
-│   │   ├── components/
-│   │   │   ├── Layout.tsx          # AppBar + drawer navigation
-│   │   │   └── ProtectedRoute.tsx  # Clerk auth guard
-│   │   ├── hooks/
-│   │   │   └── useExercises.ts     # React Query hooks
-│   │   ├── api/
-│   │   │   └── exercises.ts        # API client functions
-│   │   └── types/
-│   │       └── exercise.ts         # Shared types, EXERCISE_DEFINITIONS, getMaxValue
-│   └── package.json
-│
-└── pnpm-workspace.yaml
-```
-
-## Data Model
-
-Each exercise is stored as one document per type per user with an embedded `weightHistory` array. `weight` is optional for reps-based exercises.
-
-```json
-{
-  "userId": "...",
-  "name": "Deadlift",
-  "weightHistory": [
-    { "_id": "...", "weight": 120, "reps": 5, "sets": 3, "notes": "", "date": "2026-02-22" },
-    { "_id": "...", "weight": 130, "reps": 3, "sets": 3, "notes": "PR!", "date": "2026-03-01" }
-  ]
-}
-```
-
-```json
-{
-  "userId": "...",
-  "name": "Push Up",
-  "weightHistory": [
-    { "_id": "...", "reps": 30, "sets": 3, "date": "2026-02-22" }
-  ]
-}
-```
-
-The personal best is derived client-side via `getMaxValue()` — uses `weight` for kg exercises and `reps` for bodyweight exercises.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js >= 22.11.0
-- pnpm
-- MongoDB instance
-- Clerk account
-
-### Environment Variables
-
-**Backend (`backend/.env.local`):**
 ```
 MONGODB_URI=your_mongodb_connection_string
 CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
-FRONTEND_URL=http://localhost:5173
-PORT=3001
 ```
 
-**Frontend (`frontend/.env.local`):**
+`PORT` (3001 by default) and `FRONTEND_URL` (the address of the deployed frontend, for CORS) are optional locally.
+
+```bash
+cd backend
+pnpm install
+pnpm dev
+```
+
+**2. Frontend.** Create `frontend/.env.local`:
+
 ```
 VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 VITE_API_URL=http://localhost:3001
 ```
 
-### Installation
+`VITE_API_URL` is where the development server sends API requests.
 
 ```bash
-# Install dependencies
+cd frontend
 pnpm install
-
-# Start backend (from backend/)
-cd backend && pnpm dev
-
-# Start frontend (from frontend/)
-cd frontend && pnpm dev
+pnpm dev
 ```
 
-The frontend runs on `http://localhost:5173` and the backend on `http://localhost:3001`.
+The app opens at `http://localhost:5173`.
 
-## API Endpoints
+## Checks
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| GET | `/api/exercises` | Get all exercises for the authenticated user |
-| GET | `/api/exercises/analytics/:name` | Get all users' full history for a specific exercise (metrics are computed on the client) |
-| GET | `/api/exercises/:name` | Get a single exercise by name for the authenticated user |
-| POST | `/api/exercises` | Log entry — upserts by name, appends to weightHistory |
-| PUT | `/api/exercises/:name/entries/:entryId` | Update a single weight entry |
-| DELETE | `/api/exercises/:name/entries/:entryId` | Delete a single weight entry |
-| DELETE | `/api/exercises/:name` | Delete an entire exercise record |
+Run in `frontend/` or `backend/`:
+
+| Command          | What it does                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm test`      | Tests. The backend ones download MongoDB on the first run and never use your own database |
+| `pnpm lint`      | ESLint                                                                                    |
+| `pnpm build`     | Production build                                                                          |
+| `pnpm typecheck` | Types, including tests (backend only)                                                     |
+
+`pnpm install` also turns on a Git hook that runs ESLint and checks the formatting before each commit. GitHub Actions runs all the checks on every push.
+
+## Project structure
+
+```
+backend/
+├── src/
+│   ├── server.ts       # Connects to the database and starts the app
+│   ├── app.ts          # Express app: middleware and routes
+│   ├── routes/         # Exercises and WODs, with request validation schemas
+│   ├── middleware/     # Authentication, validation, errors
+│   ├── services/       # User names from Clerk
+│   └── models/         # Mongoose models
+└── test/               # API tests
+
+frontend/src/
+├── pages/              # Exercises, Wods, Dashboard (analytics), Timer
+├── components/         # Layout and route guards
+├── api/                # API client and React Query hooks
+├── locales/            # Translations
+└── types/, utils/, hooks/, theme/
+```
+
+The list of exercises is kept in two places that must match: `backend/src/models/Exercise.ts` and `frontend/src/types/exercise.ts`.
+
+## API
+
+All routes except `/health` need a Clerk session token in the `Authorization: Bearer` header.
+
+| Method | Path                                    | Description                                            |
+| ------ | --------------------------------------- | ------------------------------------------------------ |
+| GET    | `/health`                               | 200 when the database is connected, 503 when it is not |
+| GET    | `/api/exercises`                        | Your exercises                                         |
+| GET    | `/api/exercises/:name`                  | One of your exercises                                  |
+| POST   | `/api/exercises`                        | Log an entry; creates the exercise if needed           |
+| DELETE | `/api/exercises/:name`                  | Delete an exercise with its history                    |
+| PUT    | `/api/exercises/:name/entries/:entryId` | Change an entry                                        |
+| DELETE | `/api/exercises/:name/entries/:entryId` | Delete an entry                                        |
+| GET    | `/api/exercises/analytics/:name`        | Everyone's history of an exercise                      |
+| GET    | `/api/wods`                             | The latest 200 WODs with results                       |
+| POST   | `/api/wods`                             | Add a WOD                                              |
+| DELETE | `/api/wods/:id`                         | Delete your WOD                                        |
+| POST   | `/api/wods/:id/results`                 | Log your result                                        |
+| DELETE | `/api/wods/:id/results/:resultId`       | Delete your result                                     |
+
+Dates are calendar days in the `YYYY-MM-DD` form, stored as UTC midnight.
 
 ## Deployment
 
-The app is configured for Railway deployment:
-
-- **Frontend:** Uses nixpacks with `pnpm build` and `npx serve -s dist`
-- **Backend:** Standard Node.js deployment with TypeScript compilation
+Both parts run on [Render](https://render.com). The frontend is built from `frontend/Dockerfile`, which needs `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_API_URL` at build time. The backend runs `pnpm build` and `pnpm start`, and needs the variables above plus `FRONTEND_URL`.
 
 ## License
 
-MIT
+[MIT](frontend/LICENSE)
