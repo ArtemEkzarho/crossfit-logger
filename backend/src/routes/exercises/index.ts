@@ -1,8 +1,10 @@
 import express from 'express';
 import { requireUser } from '../../middleware/requireUser';
+import { validateBody } from '../../middleware/validateBody';
 import { getAnalyticsByName } from './analytics';
 import { updateEntry, deleteEntry } from './entries';
 import { listExercises, getExercise, logWeight, deleteExercise } from './exercises';
+import { logWeightSchema, updateEntrySchema } from './schemas';
 
 const router = express.Router();
 
@@ -14,11 +16,11 @@ router.get('/analytics/:name', getAnalyticsByName);
 // Exercise CRUD
 router.get('/', listExercises);
 router.get('/:name', getExercise);
-router.post('/', logWeight);
+router.post('/', validateBody(logWeightSchema), logWeight);
 router.delete('/:name', deleteExercise);
 
 // Entry CRUD
-router.put('/:name/entries/:entryId', updateEntry);
+router.put('/:name/entries/:entryId', validateBody(updateEntrySchema), updateEntry);
 router.delete('/:name/entries/:entryId', deleteEntry);
 
 export default router;

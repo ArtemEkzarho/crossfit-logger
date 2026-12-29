@@ -18,12 +18,12 @@ export async function updateEntry(req: any, res: Response) {
     if (reps !== undefined) update['weightHistory.$.reps'] = reps;
     if (sets !== undefined) update['weightHistory.$.sets'] = sets;
     if (notes !== undefined) update['weightHistory.$.notes'] = notes;
-    if (date !== undefined) update['weightHistory.$.date'] = new Date(date);
+    if (date !== undefined) update['weightHistory.$.date'] = date;
 
     const exercise = await Exercise.findOneAndUpdate(
       { userId, name: req.params.name, 'weightHistory._id': entryId },
       { $set: update },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!exercise) {
@@ -48,7 +48,7 @@ export async function deleteEntry(req: any, res: Response) {
     const exercise = await Exercise.findOneAndUpdate(
       { userId, name: req.params.name },
       { $pull: { weightHistory: { _id: entryId } } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!exercise) {

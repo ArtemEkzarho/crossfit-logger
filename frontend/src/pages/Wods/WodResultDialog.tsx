@@ -128,6 +128,7 @@ export default function WodResultDialog({
             fullWidth
             value={formData.notes}
             onChange={(e) => set({ notes: e.target.value })}
+            slotProps={{ htmlInput: { maxLength: 1000 } }}
           />
         </Stack>
       </DialogContent>

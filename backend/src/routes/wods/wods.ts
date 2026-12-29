@@ -60,7 +60,7 @@ export async function addResult(req: any, res: Response) {
     const wod = await Wod.findByIdAndUpdate(
       req.params.id,
       { $push: { results: result } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!wod) return res.status(404).json({ error: 'WOD not found' });
@@ -84,7 +84,7 @@ export async function deleteResult(req: any, res: Response) {
     const wod = await Wod.findOneAndUpdate(
       { _id: id, results: { $elemMatch: ownResult } },
       { $pull: { results: ownResult } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!wod) return res.status(404).json({ error: 'Result not found or not authorized' });

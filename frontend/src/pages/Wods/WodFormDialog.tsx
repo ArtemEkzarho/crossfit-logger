@@ -110,6 +110,7 @@ export default function WodFormDialog({
             fullWidth
             value={formData.name}
             onChange={(e) => set({ name: e.target.value })}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
             placeholder="Fran, Helen, Grace..."
           />
 
@@ -200,6 +201,7 @@ export default function WodFormDialog({
             fullWidth
             value={formData.notes}
             onChange={(e) => set({ notes: e.target.value })}
+            slotProps={{ htmlInput: { maxLength: 1000 } }}
           />
         </Stack>
       </DialogContent>

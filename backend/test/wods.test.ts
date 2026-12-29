@@ -1,36 +1,8 @@
-import express from 'express';
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
-import mongoose, { Types } from 'mongoose';
+import { Types } from 'mongoose';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import Wod from '../src/models/Wod';
-import wodRoutes from '../src/routes/wods';
-
-// The signed-in user comes from the x-user header instead of a Clerk session
-vi.mock('@clerk/express', () => ({
-  getAuth: (req: express.Request) => ({ userId: req.get('x-user') ?? null }),
-  clerkClient: { users: { getUser: async (id: string) => ({ id, username: `name-${id}` }) } },
-}));
-
-const app = express();
-app.use(express.json());
-app.use('/api/wods', wodRoutes);
-
-let mongo: MongoMemoryServer;
-
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-});
-
-afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo?.stop();
-});
-
-beforeEach(async () => {
-  await Wod.deleteMany({});
-});
+import { app } from './app';
 
 const createWod = (user: string, body: object = {}) =>
   request(app)
@@ -82,6 +54,33 @@ describe('POST /api/wods', () => {
   });
 });
 
+describe('POST /api/wods validation', () => {
+  it.each([
+    ['unknown type', { type: 'zzz' }],
+    ['missing type', { type: undefined }],
+    ['invalid date', { date: 'yesterday' }],
+    ['numeric date', { date: 5 }],
+    ['name of a wrong type', { name: { a: 1 } }],
+    ['too long name', { name: 'x'.repeat(101) }],
+    ['too long notes', { notes: 'x'.repeat(1001) }],
+    ['movements not an array', { movements: 'Pull Up' }],
+    ['movement without a name', { movements: [{ reps: 5 }] }],
+    ['movement with a blank name', { movements: [{ name: '  ' }] }],
+    ['movement with zero reps', { movements: [{ name: 'Pull Up', reps: 0 }] }],
+    ['movement with negative weight', { movements: [{ name: 'Thruster', weight: -1 }] }],
+    ['too many movements', { movements: Array(51).fill({ name: 'Pull Up' }) }],
+  ])('rejects %s', async (_case, body) => {
+    await createWod('alice', body).expect(400);
+    expect(await Wod.countDocuments()).toBe(0);
+  });
+
+  it('uses the current date when the date is empty', async () => {
+    const res = await createWod('alice', { date: '' }).expect(201);
+
+    expect(Date.now() - new Date(res.body.date).getTime()).toBeLessThan(60_000);
+  });
+});
+
 describe('POST /api/wods/:id/results', () => {
   it('saves the fields the client may set', async () => {
     const wod = await createWod('alice');
@@ -109,6 +108,29 @@ describe('POST /api/wods/:id/results', () => {
     expect(result.userName).toBe('name-alice');
     expect(result._id.toString()).not.toBe(forgedId);
     expect(result.loggedAt.getFullYear()).not.toBe(2000);
+  });
+});
+
+describe('POST /api/wods/:id/results validation', () => {
+  it.each([
+    ['negative time', { timeSeconds: -1 }],
+    ['time as a string', { timeSeconds: '200' }],
+    ['fractional rounds', { rounds: 1.5 }],
+    ['negative reps', { reps: -1 }],
+    ['huge total reps', { totalReps: 1_000_000 }],
+    ['rxd as a string', { rxd: 'yes' }],
+    ['too long notes', { notes: 'x'.repeat(1001) }],
+  ])('rejects %s', async (_case, body) => {
+    const wod = await createWod('alice');
+
+    await addResult('alice', wod.body._id, body).expect(400);
+    expect((await Wod.findById(wod.body._id).orFail()).results).toHaveLength(0);
+  });
+
+  it('accepts zero values', async () => {
+    const wod = await createWod('alice');
+
+    await addResult('alice', wod.body._id, { timeSeconds: 0, rounds: 0, reps: 0 }).expect(201);
   });
 });
 

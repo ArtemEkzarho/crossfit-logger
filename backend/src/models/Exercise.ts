@@ -1,8 +1,8 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
-// Allowed exercise names - extend this list as needed
-export const EXERCISE_NAMES = [
-  // Barbell — weight
+// Allowed exercises - extend these lists as needed, keep in sync with the frontend
+// Barbell - weight is required
+const WEIGHT_EXERCISES = [
   'Deadlift',
   'Power Clean',
   'Squat Clean',
@@ -19,7 +19,10 @@ export const EXERCISE_NAMES = [
   'Hang Power Snatch',
   'Snatch',
   'Back Lunges',
-  // Bodyweight — reps
+] as const;
+
+// Bodyweight - reps are required
+const REPS_EXERCISES = [
   'Push Up',
   'Pull Up',
   'Handstand Push Up',
@@ -32,7 +35,13 @@ export const EXERCISE_NAMES = [
   'Box Jump',
   'Double Under',
 ] as const;
-export type ExerciseName = typeof EXERCISE_NAMES[number];
+
+export const EXERCISE_NAMES = [...WEIGHT_EXERCISES, ...REPS_EXERCISES] as const;
+export type ExerciseName = (typeof EXERCISE_NAMES)[number];
+
+export function getExerciseMetric(name: ExerciseName): 'weight' | 'reps' {
+  return (REPS_EXERCISES as readonly string[]).includes(name) ? 'reps' : 'weight';
+}
 
 export interface IWeightEntry {
   _id: Types.ObjectId;
