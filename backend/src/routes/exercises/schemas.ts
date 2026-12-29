@@ -12,7 +12,7 @@ const entryFields = {
 
 // Missing fields stay unchanged, null removes the field
 export const updateEntrySchema = z.object({
-  weight: entryFields.weight,
+  weight: entryFields.weight.nullable(),
   reps: entryFields.reps.nullable(),
   sets: entryFields.sets.nullable(),
   notes: entryFields.notes.nullable(),
@@ -27,3 +27,8 @@ export const logWeightSchema = z
       ctx.addIssue({ code: 'custom', path: [metric], message: `Required for ${entry.name}` })
     }
   })
+
+// Whether weight or reps are required depends on the exercise, which is in the path
+export const logEntriesSchema = z.object({
+  entries: z.array(z.object(entryFields)).min(1).max(10),
+})
